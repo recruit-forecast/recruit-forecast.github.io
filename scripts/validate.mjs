@@ -238,7 +238,8 @@ export async function pageCheck(dir, asof) {
         await page.click('[data-mode="apt"]'); await search(page, 'SK하이닉스'); await search(page, '기아');
         await page.click('[data-mode="int"]'); await page.waitForTimeout(300);
         const d = await page.locator('#upd-date').textContent(); const [y, m, dd] = asof.split('-');
-        if (!d.includes(`${y}.${m}.${dd}`)) errors.push(`#upd-date가 asof(${asof})가 아님: ${d}`);
+        // The page writes the date without leading zeros (2026.12.1).
+        if (!d.includes(`${+y}.${+m}.${+dd}`)) errors.push(`#upd-date가 asof(${asof})가 아님: ${d}`);
       }
       pe.forEach(m => errors.push(`${w}px pageerror: ${m}`));
       await page.close();
