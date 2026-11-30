@@ -21,7 +21,7 @@ const wl=s=>{const a=pd(s),b=new Date(a.getTime()+4*DAY);return md(s)+'~'+(a.get
 const pct=p=>Math.round(p*100)+'%';const pct1=pct;
 const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 // 소리함·「발표 났어요」를 받는 Cloudflare Worker 주소와 Turnstile 사이트 키(공개 값). 비어 있으면 지금처럼 구글폼으로 보냄.
-const WORKER='',TS_KEY='';
+const WORKER='https://recruit-forecast-voice.recruit-forecast.workers.dev',TS_KEY='0x4AAAAAAGZyLu_H4oaz3Gpd';
 const FORM='https://docs.google.com/forms/d/e/1FAIpQLSfksfK59R2NT8JvX2zbC5-eCVupulPDuR-66ncca_R-E6g9yQ/formResponse';
 const formUrl=r=>FORM+'?'+[['1117826909',r.label],['817845353',r.q.post||'(미입력)'],['56246624',LB().ev+' 발표'],['1799121819',r.q.dl||'모름']].map(([k,v])=>'entry.'+k+'='+encodeURIComponent(v)).join('&')+'&submit=Submit';
 function todayKST(){return new Date(Date.now()+9*36e5).toISOString().slice(0,10)}
