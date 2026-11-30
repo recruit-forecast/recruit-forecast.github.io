@@ -23,6 +23,8 @@ const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;',
 // 소리함·「발표 났어요」를 받는 Cloudflare Worker 주소와 Turnstile 사이트 키(공개 값). 비어 있으면 지금처럼 구글폼으로 보냄.
 const WORKER='https://recruit-forecast-voice.recruit-forecast.workers.dev',TS_KEY='0x4AAAAAAGZyLu_H4oaz3Gpd';
 const FORM='https://docs.google.com/forms/d/e/1FAIpQLSfksfK59R2NT8JvX2zbC5-eCVupulPDuR-66ncca_R-E6g9yQ/formResponse';
+// 예측 요청: Worker가 있으면 그 자리에서 보냄(소리함 「예측 요청」), 없으면 구글폼 새 탭
+const SENDQ=[];const SENDB=(r,t)=>WORKER?`<button type="button" class="send" data-reqsend="${SENDQ.push(r)-1}">${t}</button><span class="reqst" aria-live="polite"></span>`:`<a class="send" href="${formUrl(r)}" target="_blank" rel="noopener">${t}</a>`;
 const formUrl=r=>FORM+'?'+[['1117826909',r.label],['817845353',r.q.post||'(미입력)'],['56246624',LB().ev+' 발표'],['1799121819',r.q.dl||'모름']].map(([k,v])=>'entry.'+k+'='+encodeURIComponent(v)).join('&')+'&submit=Submit';
 function todayKST(){return new Date(Date.now()+9*36e5).toISOString().slice(0,10)}
 function tomKST(){return new Date(Date.now()+33*36e5).toISOString().slice(0,10)}
@@ -279,7 +281,7 @@ function showStatus(r){const st=$('status');const chips=`<div class="chips"><spa
   if(r.type==='pred'){cls='st-ok';ic='✓';const w=Object.entries(r.weeks).sort((a,b)=>b[1]-a[1])[0];title=`${r.label} 예측을 결과 표 맨 위에 추가했습니다`;body=`가장 유력한 날은 <b>${mdw(r.top[0][0])}</b> (${pct(r.top[0][1])}), 가장 유력한 주는 <b>${wl(w[0])}</b> (${pct1(w[1])})입니다.`;acts=`<a class="lnk" href="#tbl-h" data-jump="row">결과 보기</a>`}
   else if(r.type==='na'){cls='st-done';ic='i';title=`${r.label} · 인적성 결과를 따로 발표하지 않습니다`;body=esc(r.na)+'. 결과 표에 회색으로 추가했습니다.';acts=`<a class="lnk" href="#tbl-h" data-jump="row">결과 보기</a>`}
   else if(r.type==='done'){cls='st-done';ic='i';title=`${r.label} ${r.hl} ${r.emp} 공고는 이미 발표됐습니다`;body=`${LB().ev} 발표일은 <b>${mdw(r.actual)}</b>였습니다. 결과 표에 '발표 완료'로 추가했습니다.`;acts=`<a class="lnk" href="#tbl-h" data-jump="row">결과 보기</a>`}
-  else{cls='st-req';ic='!';title=r.needDl?(MODE==='apt'?'인적성 종료일이 아직 확인되지 않았습니다 · 그래도 날짜를 직접 넣으면 그 날짜를 기준으로 예측할 수 있습니다':'이번 공고 마감일이 아직 확인되지 않았습니다 · 그래도 날짜를 직접 넣으면 그 날짜를 기준으로 예측할 수 있습니다'):'예측할 수 없어 아래 요청 목록에 담았습니다';body=r.needDl?`<div class="why">${esc(r.why)}</div><div class="why" style="margin-top:4px;color:var(--muted)">${r.upc?'예정된 공고는 마감일이 확인되면 자동으로 등록되니 요청을 보내지 않으셔도 됩니다.':'요청은 선택 사항입니다. 이 공고를 정식으로 등록해 두길 원하실 때만 보내 주세요(새 탭에 \'응답이 기록되었습니다\'가 뜨면 접수 완료).'}</div>`:`<div class="why">${esc(String(r.why).split('.')[0])}.</div>`;acts=r.needDl?(`<span class="inl"><input type="date" id="inl-dl" aria-label="${MODE==='apt'?'인적성 종료일':'서류 마감일'}"><button type="button" class="go" id="inl-go" style="padding:7px 14px">${MODE==='apt'?'이 종료일로 예측':'이 마감일로 예측'}</button></span>`+(r.co?'':`<button type="button" class="lnk" data-open-list>회사 목록에서 찾기</button>`)+`<a class="send" href="${formUrl(r)}" target="_blank" rel="noopener">이 공고 예측 요청 보내기</a><a class="lnk" href="#req-h" data-jump="req">요청 목록 보기 (${reqs.length})</a>`):((r.co?'':`<button type="button" class="lnk" data-open-list>회사 목록에서 찾기</button>`)+`<a class="lnk" href="#req-h" data-jump="req">요청 보내기·목록 보기 (${reqs.length})</a>`)}
+  else{cls='st-req';ic='!';title=r.needDl?(MODE==='apt'?'인적성 종료일이 아직 확인되지 않았습니다 · 그래도 날짜를 직접 넣으면 그 날짜를 기준으로 예측할 수 있습니다':'이번 공고 마감일이 아직 확인되지 않았습니다 · 그래도 날짜를 직접 넣으면 그 날짜를 기준으로 예측할 수 있습니다'):'예측할 수 없어 아래 요청 목록에 담았습니다';body=r.needDl?`<div class="why">${esc(r.why)}</div><div class="why" style="margin-top:4px;color:var(--muted)">${r.upc?'예정된 공고는 마감일이 확인되면 자동으로 등록되니 요청을 보내지 않으셔도 됩니다.':'요청은 선택 사항입니다. 이 공고를 정식으로 등록해 두길 원하실 때만 보내 주세요'+(WORKER?'.':"(새 탭에 '응답이 기록되었습니다'가 뜨면 접수 완료).")}</div>`:`<div class="why">${esc(String(r.why).split('.')[0])}.</div>`;acts=r.needDl?(`<span class="inl"><input type="date" id="inl-dl" aria-label="${MODE==='apt'?'인적성 종료일':'서류 마감일'}"><button type="button" class="go" id="inl-go" style="padding:7px 14px">${MODE==='apt'?'이 종료일로 예측':'이 마감일로 예측'}</button></span>`+(r.co?'':`<button type="button" class="lnk" data-open-list>회사 목록에서 찾기</button>`)+`${SENDB(r,'이 공고 예측 요청 보내기')}<a class="lnk" href="#req-h" data-jump="req">요청 목록 보기 (${reqs.length})</a>`):((r.co?'':`<button type="button" class="lnk" data-open-list>회사 목록에서 찾기</button>`)+`<a class="lnk" href="#req-h" data-jump="req">요청 보내기·목록 보기 (${reqs.length})</a>`)}
   st.className='status '+cls;st.innerHTML=`<div class="ic" aria-hidden="true">${ic}</div><div class="body"><strong>${title}</strong><div>${body}</div>${chips}<div class="acts">${acts}</div></div>`;addX(st);st.hidden=false;
   st.classList.remove('flash');void st.offsetWidth;st.classList.add('flash');
   if(!NOJUMP&&(r.type==='pred'||r.type==='done')){setTimeout(()=>{const a=st.querySelector('[data-jump="row"]');if(a)a.click()},120)}
@@ -351,7 +353,7 @@ function render(){
   }
   box.querySelectorAll('[data-fav]').forEach(b=>b.onclick=()=>togFav(b.dataset.fav));
   $('reqsec').hidden=!reqs.length;$('reqcount').textContent=reqs.length+'건';
-  $('reqs').innerHTML=reqs.map((r,i)=>`<div class="req"><h3>${esc(r.title)}</h3><div class="why">${esc(r.why)}</div><div class="row"><a class="send" href="${formUrl(r)}" target="_blank" rel="noopener">요청 보내기</a><button class="rm" data-i="${i}">목록에서 지우기</button></div></div>`).join('');
+  $('reqs').innerHTML=reqs.map((r,i)=>`<div class="req"><h3>${esc(r.title)}</h3><div class="why">${esc(r.why)}</div><div class="row">${SENDB(r,'요청 보내기')}<button class="rm" data-i="${i}">목록에서 지우기</button></div></div>`).join('');
   $('reqs').querySelectorAll('.rm').forEach(b=>b.onclick=()=>{reqs.splice(+b.dataset.i,1);save();render()});
 }
 
@@ -450,6 +452,10 @@ $('vox-go').onclick=e=>{if($('vox-m').value.trim().length<5){e.preventDefault();
     g.dataset.busy=1;st.style.color='';st.textContent='보내는 중…';
     try{const ts=await tsToken(tb,a=>{st.textContent=a?'아래 사람 확인을 마치면 보내집니다.':'보내는 중…'});await wPost('/voice',{t:$('vox-t').value,co:$('vox-co').value,src:$('vox-src').value,m,ts});st.textContent='보냈습니다. 관리자가 직접 읽고 반영합니다.';$('vox-m').value='';$('vox-src').value='';$('vox-n').textContent='0/800'}
     catch(x){st.style.color='#d93025';st.textContent=WERR(x)}finally{delete g.dataset.busy;tsDone(tb)}}}
+if(WORKER)document.addEventListener('click',async e=>{const b=e.target.closest&&e.target.closest('[data-reqsend]');if(!b||b.disabled)return;e.preventDefault();const r=SENDQ[+b.dataset.reqsend];if(!r)return;
+  const st=b.nextElementSibling,tb=document.createElement('div');tb.className='tsbox';tb.hidden=true;b.parentNode.insertBefore(tb,st.nextSibling);b.disabled=true;st.style.color='';st.textContent='보내는 중…';
+  try{const ts=await tsToken(tb,a=>{st.textContent=a?'아래 사람 확인을 마치면 보내집니다.':'보내는 중…'});await wPost('/voice',{t:'예측 요청',co:r.label,src:r.q&&r.q.dl?'마감 '+r.q.dl:'',m:`${r.title||r.label} · ${LB().ev} 발표 예측 요청${r.q&&r.q.post?' · 공고: '+r.q.post:''}`,ts});st.textContent='요청을 보냈습니다.';b.textContent='요청 보냄'}
+  catch(x){st.style.color='#d93025';st.textContent=WERR(x);b.disabled=false}finally{tsDone(tb);tb.remove()}});
 // 「발표 났어요」 작은 창: 발표일(기본 오늘) → 사람 확인 → 보내기
 if(WORKER){const RB=document.createElement('div');RB.className='whytip repbox';RB.hidden=true;RB.setAttribute('role','dialog');document.body.appendChild(RB);let rbFor=null;
 const rbClose=()=>{const t=RB.querySelector('.tsbox');if(t)tsDone(t);RB.hidden=true;rbFor=null};
