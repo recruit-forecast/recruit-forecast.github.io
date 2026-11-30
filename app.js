@@ -156,7 +156,8 @@ const CID=(()=>{try{let c=localStorage.getItem('sf-cid');if(!c){c=Math.random().
 // 「발표 났어요」: 마감(기준일)이 지났고 아직 발표 기록이 없는 행. 이 브라우저에서 보낸 날짜를 기억함
 const REPS=(()=>{try{return JSON.parse(localStorage.getItem('sf-rep')||'{}')}catch(e){return {}}})();
 const repId=r=>MODE+'|'+r.K+'|'+r.dl;
-const REPB=(r,i)=>WORKER&&r.type==='pred'&&r.K&&r.dl&&r.dl<todayKST()?`<button type="button" class="repb${REPS[repId(r)]?' done':''}" data-repi="${i}">${REPS[repId(r)]?'알림 보냄 · '+md(REPS[repId(r)]):'발표 알리기 ＋'}</button>`:'';
+// 면접 탭은 제보를 기록으로 옮기지 않으므로 버튼을 두지 않음
+const REPB=(r,i)=>WORKER&&MODE!=='int'&&r.type==='pred'&&r.K&&r.dl&&r.dl<todayKST()?`<button type="button" class="repb${REPS[repId(r)]?' done':''}" data-repi="${i}">${REPS[repId(r)]?'알림 보냄 · '+md(REPS[repId(r)]):'발표 알리기 ＋'}</button>`:'';
 let FAV=[];try{FAV=JSON.parse(localStorage.getItem('sf-fav')||'[]')}catch(e){}
 const isFav=n=>FAV.includes(n);function saveFav(){try{localStorage.setItem('sf-fav',JSON.stringify(FAV))}catch(e){}}
 function togFav(n){FAV=isFav(n)?FAV.filter(x=>x!==n):[...FAV,n];saveFav();render();renderHot()}
