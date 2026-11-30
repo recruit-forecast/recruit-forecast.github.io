@@ -19,9 +19,14 @@
 
 ```
 npm install
-npm test
+npm test            # 검사 스크립트 자체 시험(망가뜨린 데이터는 잡고, 허용된 변경은 통과)
+npm run validate    # origin/main 대비 데이터 검사 + 화면 점검
 ```
 
-`tests/equivalence.cjs`는 `tests/baseline/v313.html`(원본 한 파일 페이지)과 이 사이트를 같은 데이터·같은 시각으로 열어 데이터(V1), 코드(V2), 모든 예측 결과(V3), 화면 픽셀·DOM(V4)이 같은지 확인합니다. `--new=<URL>`로 배포된 사이트를 검사할 수 있습니다.
+| 검사 | 언제 | 내용 |
+|---|---|---|
+| `scripts/validate.mjs` | 모든 PR(필수 검사) · 배포 직전 | 형식(날짜, 발표일 > 기준일, 영업일 간격 1~60, 중복, lv·test 값 등), 기존 기록 보존(빈 칸 채우기·추가·「미확인」 확인만 허용), 화면 점검(검색·탭·달력·390px, pageerror 없음) |
+| PR 라벨 `edits-existing` | 사람이 기존 기록을 고치는 PR | 기존 기록 변경을 오류 대신 목록으로 보여 줌. 형식 오류는 그대로 막음 |
+| `tests/equivalence.cjs` | 단계 1 검증용 | v313 원본과 데이터·코드·예측·화면 비교. 데이터가 바뀐 뒤에는 V1이 실패하는 것이 정상 |
 
 배포: `main`에 푸시하면 `.github/workflows/pages.yml`이 사이트 파일만 Pages에 올립니다. 단계 4 전까지 `noindex`입니다.

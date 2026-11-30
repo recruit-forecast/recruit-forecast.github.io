@@ -2,7 +2,9 @@
   "name": "recruit-forecast-site",
   "private": true,
   "scripts": {
-    "test": "node tests/equivalence.cjs"
+    "test": "node --test tests/validate.test.mjs",
+    "validate": "node scripts/validate.mjs --head=. --base=origin/main --page",
+    "equivalence": "node tests/equivalence.cjs"
   },
   "devDependencies": {
     "playwright": "1.65.1"
