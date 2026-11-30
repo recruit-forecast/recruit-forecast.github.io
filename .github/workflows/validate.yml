@@ -22,8 +22,8 @@ jobs:
           cache: npm
       - run: npm ci
       - run: npx playwright install --with-deps chromium
-      - name: Validator self-test
-        run: node --test tests/validate.test.mjs
+      - name: Script tests (validate, ledger)
+        run: node --test tests/
       - name: Data and page check
         env:
           ALLOW: ${{ contains(github.event.pull_request.labels.*.name, 'edits-existing') && '--allow-existing' || '' }}
