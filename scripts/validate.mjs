@@ -10,10 +10,10 @@
 // - --page opens the site in Chromium and repeats the old smoke test (search, tabs, calendar, 390px).
 import fs from 'node:fs';
 import path from 'node:path';
-import { execFileSync } from 'node:child_process';
 import { pathToFileURL } from 'node:url';
+import { FILES, load, hkOf } from './data.mjs';
+export { FILES, load };
 
-export const FILES = ['records', 'companies', 'postings', 'ledger', 'news', 'meta'];
 const LV = ['공식', '지원자', '월만'];
 const TEST = ['separate', 'parallel', 'with_interview', 'reference', 'none', 'unknown'];
 const CATS = ['반도체·전자', '자동차·모빌리티', '조선·중공업·방산·항공', '배터리·화학·소재·정유', 'IT·SW·통신', '건설·물류', '바이오·식품', '금융'];
@@ -22,20 +22,12 @@ const FROZEN = ['hol', 'pool', 'devlog', 'trkExcl'];
 
 const isDate = s => typeof s === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(s) && new Date(s + 'T00:00:00Z').toISOString().startsWith(s);
 const same = (a, b) => JSON.stringify(a) === JSON.stringify(b);
-const hkOf = d => d.slice(0, 4) + (+d.slice(5, 7) <= 6 ? 'H1' : 'H2');
 
 export function bdGap(hol, a, b) {
   const H = new Set(hol), DAY = 864e5, ds = t => new Date(t).toISOString().slice(0, 10);
   let t = Date.parse(a + 'T00:00:00Z'), k = 0; const e = Date.parse(b + 'T00:00:00Z');
   while (t < e) { t += DAY; const w = new Date(t).getUTCDay(); if (w && w !== 6 && !H.has(ds(t))) k++; }
   return k;
-}
-
-// ---------- loading: a data dir, a {md,cfg} backup json, or a git ref ----------
-export function load(src, root = '.') {
-  if (fs.existsSync(src) && fs.statSync(src).isFile()) { const j = JSON.parse(fs.readFileSync(src, 'utf8')); return { ...j.md, ...j.cfg }; }
-  if (fs.existsSync(path.join(src, 'data'))) return Object.assign({}, ...FILES.map(f => JSON.parse(fs.readFileSync(path.join(src, 'data', f + '.json'), 'utf8'))));
-  return Object.assign({}, ...FILES.map(f => JSON.parse(execFileSync('git', ['show', `${src}:data/${f}.json`], { cwd: root, encoding: 'utf8', maxBuffer: 64 << 20 }))));
 }
 
 // ---------- rules ----------
