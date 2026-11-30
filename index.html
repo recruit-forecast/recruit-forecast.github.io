@@ -1,0 +1,162 @@
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="robots" content="noindex"><link rel="stylesheet" href="style.css"></head><body>
+<title>서류 발표 예측기</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700;800&family=IBM+Plex+Mono:wght@500;600&display=swap" rel="stylesheet">
+<div class="wrap">
+  <header>
+    <h1>이번 공고, <em id="h-ev">서류 발표</em> 언제 나올까?</h1>
+    <p class="sub">회사와 공고를 검색하면 과거 발표 기록으로 학습한 모델이 서류 합불 발표 주차와 유력한 날짜를 알려줍니다.</p>
+  </header>
+
+  <aside class="limits" aria-labelledby="lim-h">
+    <h2 id="lim-h">먼저 읽어 주세요 · 이 페이지의 한계</h2>
+    <ul>
+      <li><b>실시간 정보가 아닙니다.</b> 관리자가 공고·일정(회사 채용 홈페이지·뉴스·사람인·잡코리아·캐치 등)과 자소설닷컴 채팅을 조사해 저장한 데이터로 계산합니다. <b>매 영업일 오후 8시</b>에 갱신되며, 그 사이 나온 발표는 다음 갱신 때 반영됩니다(최근 반영 시각은 아래 「<a href="#upd-h">데이터 갱신</a>」).</li>
+      <li><b>공식 일정이 아닌 통계적 추정입니다.</b> 과거 "마감→발표" 간격으로 확률을 냅니다. 가장 유력한 주가 맞는 비율은 약 <b id="lim-week"></b>이고, 날짜 하나를 정확히 맞히는 경우는 드뭅니다.</li>
+      <li><b>과거 기록은 커뮤니티 기준입니다.</b> 채팅방에 결과 이야기가 쏟아진 날을 발표일로 봤기 때문에 실제와 하루 정도 어긋날 수 있고, 직무·계열사별로 따로 발표하는 경우는 구분하지 못합니다.</li>
+      <li><b>대졸 신입 공채와 채용연계형(전환형) 인턴만 예측합니다.</b> 경력·체험형 인턴은 지원하지 않으며, 인턴은 기록이 있는 회사만 가능하고, 인적성 칸은 올해 확인된 일정(보라색 「확정」·「지원자 확인」)을 먼저 보여 주고, 없을 때만 과거 관행으로 추정합니다(점선 「관행」).</li>
+      <li>틀린 정보나 불편한 점은 맨 아래 <a href="#vox">사용자 소리함</a>으로 알려 주세요. 검색 기록은 이 브라우저에만 저장됩니다. '요청 보내기'를 누를 때만 회사·공고·마감일이 관리자(구글 폼)에게 전달됩니다.</li>
+    </ul>
+    <button type="button" class="limmore" id="limmore" aria-expanded="false">나머지 안내 4개 더 보기</button>
+  </aside>
+
+  <div class="tabwrap">
+  <div class="modes" role="tablist" aria-label="예측 종류"><button type="button" role="tab" data-mode="doc">서류 발표일 예측</button><button type="button" role="tab" data-mode="apt">인적성 발표일 예측</button><button type="button" role="tab" data-mode="int" aria-selected="false">면접 <span class="demo nos">미지원</span></button></div>
+    <section class="search" aria-label="검색">
+    <span class="modehint" id="modehint"></span><div class="demobox" id="demobox" hidden></div>
+    <form id="f" class="fields more" novalidate>
+      <label for="q-co" class="acl">회사명 <small>정확한 사명 · 띄어쓰기/한영 무관</small><span class="clw"><input id="q-co" placeholder="예: 삼성전자, 현대자동차, LG에너지솔루션" autocomplete="off" role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="ac-list"><button type="button" class="dlx clx" data-clr="q-co" aria-label="회사명 지우기" title="회사명 지우기">×</button></span><ul class="aclist" id="ac-list" role="listbox" hidden></ul></label>
+      <label for="q-post" class="acl">공고 이름 <small id="post-hint">회사를 고르면 이번 반기 공고 목록이 뜹니다</small><span class="clw"><input id="q-post" placeholder="예: 26년 하반기 3급 신입, 9월 신입 채용" autocomplete="off" role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="pac-list"><button type="button" class="dlx clx" data-clr="q-post" aria-label="공고 이름 지우기" title="공고 이름 지우기">×</button></span><ul class="aclist" id="pac-list" role="listbox" hidden></ul></label>
+      <label for="q-dl"><span id="dl-lab">서류 마감일</span> <small id="dl-hint">비워도 됨 · 등록된 마감일 자동 적용</small><span class="dlw"><input id="q-dl" type="date"><button type="button" class="dlx" id="q-dl-x" hidden aria-label="날짜 지우기" title="날짜 지우기">×</button></span></label>
+      <button class="go" type="submit">예측하기</button>
+    </form>
+    <div class="examples"><span>예시</span>
+      <button type="button" class="ex" data-q="삼성전자|2026 하반기 3급 신입">삼성전자 26 하반기</button>
+      <button type="button" class="ex" data-q="현대자동차|9월 신입 채용">현대자동차 9월 신입</button>
+      <button type="button" class="ex" data-q="LG에너지솔루션|하반기 신입">LG에너지솔루션 하반기</button>
+      <button type="button" class="ex" data-q="SK하이닉스|26 하반기 신입">SK하이닉스 26 하반기</button>
+      <button type="button" class="ex" data-q="현대글로비스|2027 상반기 채용연계형 인턴">현대글로비스 채용연계형 인턴</button>
+    </div>
+    <div id="status" aria-live="polite" hidden></div>
+  </section>
+  </div>
+
+  <section class="hot" id="hot" aria-labelledby="hot-h"><h2 id="hot-h">이번 주·다음 주 <span id="hot-ev">서류 발표</span> 유력 <small>누르면 표에 추가 · 다시 누르면 빼기</small></h2><div id="hotl"></div></section>
+
+  <section aria-labelledby="co-h">
+    <details id="colist"><summary><span id="co-h">검색 가능한 회사 목록</span> <span class="cnt" id="cocount"></span><span class="hint">회사명이 기억나지 않을 때 펼쳐서 찾아보세요</span></summary>
+      <div class="cobox">
+        <div class="cotop"><span class="cfw"><input id="co-filter" type="search" placeholder="목록 안에서 찾기 (예: 현대, 반도체, 금융, lg)" autocomplete="off" aria-label="회사 목록 필터"><button type="button" class="cfx" id="co-filter-x" aria-label="검색어 지우기" title="검색어 지우기" hidden>×</button></span><div class="cosort" role="group" aria-label="정렬 방식"><button type="button" data-cs="cat" aria-pressed="true">분야별</button><button type="button" data-cs="grp" aria-pressed="false">계열사별</button></div></div>
+        <div class="colegend"><span><i class="dot d-pred"></i><span class="apoff">이번 공고 마감일</span><span class="apton">인적성 종료일</span> 등록됨 (바로 예측)</span><span><i class="dot d-done"></i>이번 반기 발표 완료<span class="apton"> (결과 발표 따로 없는 회사 포함)</span></span><span class="apton"><i class="dot d-wait"></i>공고 있음 · 인적성 날짜 확인 안 됨 (날짜를 직접 넣으면 예측)</span><span class="apoff"><i class="dot d-wait"></i>공고 예정 · 마감일 확인 안 됨 (날짜를 직접 넣으면 예측)</span><span><i class="dot d-need"></i>공고 확인 안 됨 (날짜를 직접 넣으면 예측)</span></div>
+        <p class="comsg" id="co-msg" hidden></p><p class="asofnote" id="asofnote"></p>
+        <div id="cogroups"></div>
+      </div>
+    </details>
+  </section>
+
+  <section aria-labelledby="tbl-h">
+    <div class="head"><h2><span id="tbl-h">예측 결과</span> <small id="tbl-cnt" class="cnt"></small></h2>
+      <div class="tools" id="tools" hidden><span id="cal-note" class="calnote" hidden></span><button type="button" id="cal-btn" class="view" aria-pressed="false"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></svg><span id="cal-lab">달력으로 보기</span></button><span class="sorts" role="group" aria-label="정렬"><span class="tlab">정렬</span><button type="button" id="sort-dl" aria-pressed="false">마감 빠른 순</button><button type="button" id="sort-date" aria-pressed="false">발표 빠른 순</button></span></div></div>
+    <div class="favbar" id="favbar" hidden></div>
+    <div id="tblbox"></div>
+    <div class="legend"><span><i class="sw" style="background:#ff6a3d"></i>가장 유력한 주</span><span><i class="sw" style="background:#ffc9a8"></i>칸이 진할수록 확률 높음</span><span><i class="sw" style="background:#e9f8ef;border:1px solid #16a34a"></i>발표 완료</span><span>⋮⋮ 끌어서 순서 변경</span><span><b style="color:#f5a300;font-size:14px">★</b> <b style="color:#b07800">즐겨찾기</b>: 다음 시즌에도 한 번에 불러오기</span></div>
+    <div class="clrwrap"><button type="button" id="clr-rows" class="clr">결과 전체 지우기</button></div>
+    <div id="calbox"></div>
+  </section>
+
+  <section aria-labelledby="req-h" id="reqsec" hidden>
+    <div class="head"><h2 id="req-h">예측할 수 없어 요청이 필요한 검색<span class="count" id="reqcount"></span></h2><div class="tools"><button type="button" id="clr-reqs" class="clr">요청 목록 전체 지우기</button></div></div>
+    <div class="reqs" id="reqs"></div>
+  </section>
+
+  <section aria-labelledby="perf-h">
+    <h2 id="perf-h">이 예측은 얼마나 맞나</h2>
+    <div class="stats" id="stats"></div>
+    <p class="caveat" id="caveat"></p>
+    <details class="howto" id="howto"><summary>예측 방법 자세히 보기</summary>
+      <p class="howto-lead">아래 예시는 모두 <b>현대자동차 2026 하반기(서류 마감 9/14, 실제 발표 10/2)</b>를 그 당시 알 수 있던 기록만으로 다시 예측한 최초 예측입니다. 숫자는 페이지가 실제로 쓰는 값이고, 그림의 주황 점선은 실제 발표입니다. 계산은 반올림 없이 끝까지 하고, 화면에는 소수 첫째 자리까지만(그림 막대 위 숫자는 정수로) 줄여 보여 줍니다.</p>
+      <ol>
+        <li><b>과거 간격을 영업일로 모으기</b>회차마다 "서류 마감 → 결과 발표" 간격을 <b>영업일</b>(주말·공휴일을 뺀 근무일)로 셉니다. 인적성은 "인적성 종료일(전체 일정 기준) → 결과 발표" 간격입니다. 예측하는 회차의 기준일 <b>이전에 발표된 기록만</b> 씁니다.
+          <div class="why"><b>왜?</b> 회사는 주말·공휴일에는 서류 심사를 하지 않으니, 같은 양의 일이라도 연휴가 끼면 달력상 기간만 길어집니다. 근무일로 세면 회차마다 간격이 더 일정해집니다. 2023년 이후 215회차로 비교했을 때 영업일로 센 쪽이 가장 유력한 날 정확 적중 9% → 18%, 평균 오차 3.2 → 3.1영업일(2025년 이후는 3.1 → 2.7영업일)로 나았습니다. 다만 연휴가 낀 78회차만 보면 평균 오차는 3.0 대 3.1영업일로 비슷했고, 정확 적중만 8% → 13%로 높았습니다. 기준일 이후 기록을 쓰지 않는 건, 그때는 알 수 없던 정보로 채점 성적을 부풀리지 않기 위해서입니다.</div>
+          <div class="ex">예) 이전 12회: 20H2 <b>18</b> · 21H1 <b>11</b> · 21H2 <b>12</b> · 22H1 <b>11</b> · 22H2 <b>9</b> · 23H1 <b>12</b> · 23H2 <b>9</b> · 24H1 <b>15</b> · 24H2 <b>11</b> · 25H1 <b>14</b> · 25H2 <b>12</b> · 26H1 <b>14</b>영업일. 24H2는 9/14 마감 → 10/7 발표로 달력으로는 23일이지만, 주말과 추석 연휴(9/16~18)·10/1(국군의 날)·10/3(개천절)을 빼면 11영업일입니다.</div><div class="hfig" data-f="1"></div></li>
+        <li><b>이번 회차 수준 추정</b>과거 간격을 오래된 회차부터 차례로 따라가며 「지금 수준」을 갱신합니다. 새 회차가 나올 때마다 <b>수준 = 0.5 × 새 간격 + 0.5 × (이전 수준 + 추세)</b>로 새 기록 쪽으로 절반만 옮기고, 회차마다 늘거나 주는 폭(추세)도 5%씩 갱신합니다(Holt 지수평활). 마지막 수준 + 추세가 이번 회차의 <b>예상 간격</b>입니다.
+          <div class="why"><b>왜?</b> 채용 담당 조직, 전형 단계, 지원자 수가 해마다 바뀌어 최근 회차가 다음 회차를 가장 잘 설명합니다. 그렇다고 직전 한 번만 믿으면 우연에 크게 휘둘립니다. 절반씩 옮기면 직전 기록이 50%, 그 전이 25%, 그 전이 12.5%…로 최근일수록 크게 반영되고, 오래된 기록은 빠르게 잊히면서도 완전히 버려지지 않습니다. 0.5와 5%는 2023~24년 기록으로 여러 값을 비교해 고른 뒤 2025~26년 기록으로 확인한 값입니다.</div>
+          <div class="ex">예) 12회를 따라가면 수준이 18 → 14.5 → 13.2 → 12.0 → 10.3 → 11.0 → 9.8 → 12.3 → 11.5 → 12.6 → 12.2 → 13.0으로 바뀌고, <b>예상 간격 12.9영업일</b>이 됩니다. 첫 회차(18일)처럼 튄 기록은 금방 잊히고, 최근 14·12·14일 쪽으로 따라갑니다. 단순 평균은 12.3일, 중앙값은 12일이고 실제 발표는 12영업일(10/2)이었습니다.</div><div class="hfig" data-f="L"></div></li>
+        <li><b>예상이 빗나간 정도 얹기</b>예상 간격 하나로는 확률을 말할 수 없으므로, 2단계와 같은 방법으로 과거 각 회차를 <b>그 직전까지의 기록만으로 예측했을 때 실제가 며칠 빗나갔는지</b>(실제 − 예상)를 모든 회사의 <b>서류 발표 기록</b>에서 모읍니다(인적성·면접 기록은 섞지 않음). 이 빗나간 폭을 이번 예상 간격에 하나씩 더하면 간격별 확률이 됩니다. 자기 회사의 빗나간 폭은 기록 수 n에 따라 <b>n/(n+64)</b>만큼 더 반영하고, 각 값은 앞뒤 날짜로 조금(표준편차 1.5일) 번지게 둡니다.
+          <div class="why"><b>왜?</b> 필요한 건 「이 예상이 보통 며칠 빗나가는가」입니다. 다른 회사의 간격 자체를 빌리면 그 회사가 보통 며칠 걸리는지까지 섞이지만, 같은 방법의 빗나간 폭만 빌리면 중심은 이 회사의 예상 간격에 그대로 두고 넓이만 현실에 맞출 수 있습니다. 한 회사의 빗나간 기록은 몇 개뿐이라 그대로 믿으면 확률을 과신하게 되어, 모든 회사의 기록을 바탕으로 두고 자기 회사 몫을 기록 수만큼 늘립니다. 64는 2026 하반기 채점 후 2024년~2026 상반기 기록으로 다시 고른 값으로(이전 24), 자기 회사의 빗나간 폭은 기록이 10회 넘게 쌓여도 15% 안팎만 반영됩니다. 앞뒤로 번지게 하는 건 과거 발표일 자체가 하루쯤 어긋날 수 있고, 한 번도 없던 간격이 0%로 남지 않게 하기 위해서입니다. 오래된 빗나간 폭에 비중을 덜 주는 방법도 시험했지만 정확도가 달라지지 않아 같은 비중으로 둡니다.</div>
+          <div class="ex">예) 마감 9/14 이전 기록으로 만든 빗나간 폭 229개 중 −1~+1일이 35%, −3~+3일이 69%입니다. 현대차 자신의 빗나간 폭은 11개(−7.0부터 +5.5까지)라 11/(11+64) = <b>15%</b>만큼 반영됩니다. 이를 12.9일 둘레에 얹으면 12일(10.6%)을 꼭대기로 한 언덕 하나가 됩니다.</div><div class="hfig" data-f="E"></div></li>
+        <li><b>회사 고유 모양 섞기</b>3단계 분포는 언덕 하나라, 회사마다 반복되는 모양(빠른 해와 늦은 해로 갈리는 식)을 담지 못합니다. 그래서 이 회사의 과거 간격(<b>같은 회사 인턴 공고 포함</b>)으로 만든 분포를 섞습니다. 최근일수록 크게(<b>4회차 전이 절반</b>) 두고 각 간격을 앞뒤로 조금(표준편차 1일) 번지게 한 뒤, 기록 수 n에 따라 <b>n/(n+10)</b>만큼 섞습니다.
+          <div class="why"><b>왜?</b> 같은 회사도 전형 일정이 몇 가지 패턴으로 나뉘는 경우가 있어, 그 패턴의 날짜가 실제로 다시 나오곤 합니다. 기록이 많을수록 그 모양을 더 믿고, 적을수록 3단계 분포를 따릅니다. 인턴 공고도 같은 회사의 같은 조직이 진행하는 경우가 많아 함께 씁니다. 10은 2023~24년 기록으로 고른 값이고, 4회차는 2026 하반기 채점 후 2024년~2026 상반기 기록으로 다시 고른 값입니다(이전 2회차). 최근 흐름은 2단계의 수준 추정이 이미 따라가므로, 모양은 기록을 넓게 써서 한두 회차에 덜 휘둘리게 둡니다.</div>
+          <div class="ex">예) 인턴 1회를 포함한 13회 → 13/(13+10) = <b>57%</b>, 3단계 분포는 43%. 회사 모양은 오래된 기록도 꽤 반영돼 10~12일(특히 11일)이 가장 높고, 섞으면 <b>10~14일이 11~13%대로 고른 넓은 언덕</b>이 됩니다(실제 12일은 12.8%).</div><div class="hfig" data-f="X"></div></li>
+        <li><b>날짜로 바꾸기</b>간격 k의 확률을 "기준일 + k영업일" 날짜에 얹습니다. 영업일은 주말과 공휴일(대체공휴일 포함)을 건너뛰고 셉니다.
+          <div class="why"><b>왜?</b> 회사는 영업일 기준으로 일정을 잡기 때문에, 같은 "12영업일 뒤"라도 연휴가 끼면 달력 날짜로는 훨씬 뒤로 밀립니다. 간격을 영업일로 모은 뒤 마지막에 달력에 옮겨야 연휴 효과가 정확히 반영됩니다.</div>
+          <div class="ex">예) 현대차 2026 하반기(마감 9/14)는 7일 → 9/23(수) 다음 8일이 9/28(월)입니다. 9/24~25 추석 연휴와 주말이 빠지기 때문입니다. 마찬가지로 12일 → 10/2(금) 다음 13일은 10/6(화)입니다(10/3 개천절, 10/5 대체공휴일).</div><div class="hfig" data-f="7"></div></li>
+        <li><b>같은 주 안에서 발표 요일 반영</b>주별 확률은 그대로 두고, 그 주 안의 날짜끼리만 과거에 발표가 많았던 요일 쪽으로 확률을 다시 나눕니다. 요일 비율은 기준일 이전 <b>같은 계열</b>(삼성·SK·LG·현대차그룹·한화 등, 계열이 없으면 그 회사)의 서류 발표 기록에서 구하고, 기록이 적을수록 전체 분포(금요일이 약 1/3)에 가깝게 당겨 씁니다. 서류 예측에만 적용합니다.
+          <div class="why"><b>왜?</b> 회사들은 금요일에 서류 결과를 발표하는 경우가 눈에 띄게 많고(현대차그룹·LG·한화 약 30%), 삼성·SK처럼 화요일이 많은 계열도 있습니다. 2025년 이후 90회차로 시험해 보니 가장 유력한 날이 정확히 맞는 비율이 13% → 24%로 오르고, 평균 오차도 2.83 → 2.78영업일로 줄었습니다. 주별 합은 바꾸지 않으므로 유력 주 적중은 같습니다. 달력 날짜로 세면 금요일로 예측했는데 다음 주 월요일에 발표된 경우가 3일 차이로 잡혀 오차가 늘어나 보이지만, 영업일로는 하루 차이입니다. 회사 하나의 요일 경향은 기록이 적어 정확도가 떨어져 계열 단위로 묶고, 인적성 결과는 계열 안에서도 요일이 제각각이라 효과가 없어 쓰지 않습니다.</div>
+          <div class="ex">예) 위 현대차 예에서 현대차그룹은 금요일 발표가 약 30%로 가장 많아, 1순위 날이 10/1(목, 13.3%)에서 같은 주 <b>10/2(금, 17.7%)</b>로 바뀌고 주별 합(9/28주 49.1%)은 그대로입니다. 실제 발표가 바로 10/2(금)이었습니다.</div><div class="ex">예) 삼성 2026 상반기(마감 3/17)는 반영 전에도 4/3(금, 17.2%)과 4/6(월, 17.0%)이 비슷했는데, 반영 후 <b>4/3(금) 26.0%</b>, 4/6(월) 13.5%로 차이가 벌어졌고 실제 발표도 <b>4/3(금)</b>이었습니다.</div><div class="hfig" data-f="8"></div></li>
+        <li><b>확실한 정보로 앞뒤 자르기</b>확실히 알게 된 사실로 후보 날짜의 앞과 뒤를 잘라 내고, 남은 날끼리 다시 100%로 맞춥니다.
+          <div class="why"><b>앞 자르기 (이미 지난 날)</b> 오늘까지 발표가 없었다면 그 날들은 후보에서 뺍니다(매일 20시부터는 오늘도 지난 날로 처리). "아직 안 났다"는 사실 자체가 정보이고, 발표는 남은 날 중 하루에 나기 때문입니다.</div>
+          <div class="why"><b>뒤 자르기 (인적성 날짜)</b> 서류 합격자가 보는 인적성 날짜가 정확한 날(또는 1주 안)까지 알려지면, 서류 발표는 그보다 앞서야 하므로 인적성 전날까지만 남기고 과거 "서류 발표 → 인적성" 간격(영업일)에 맞는 날의 확률을 높입니다. 이 간격은 회사마다 꽤 일정해(LG·현대 계열 보통 2~6영업일, 삼성 14~15영업일) 과거 53회차로 시험해 보니 유력 주 적중이 51% → 62%, 평균 오차가 2.2 → 1.7영업일로 줄었습니다. "10월 초"처럼 대략적인 정보만으로는 효과가 없어 쓰지 않습니다.</div>
+          <div class="why"><b>채점용 최초 예측</b>은 지난 날을 빼지 않고(기준일 이후 모두 후보), 뒤 자르기도 마감 전에 공고로 확인된 인적성 날짜로만 합니다. 마감 시점에 알 수 있던 정보로만 채점하기 위해서입니다.</div>
+          <div class="ex">예) <b>앞 자르기</b> · 현대차 2026 하반기를 10/1 저녁에 다시 계산하면, 발표 없이 지나간 9/28~10/1(약 31%)이 빠지고 남은 날들이 다시 100%가 되어 <b>10/2(금) 27.2%</b>, 10/7(수) 22.7%, 10/6(화) 14.1% 순이 됩니다. 실제 발표는 10/2였습니다. 다만 1순위 날 규칙(8단계)은 가운데에 가까운 10/7을 골라, 이 경우에는 확률이 가장 높은 날이 맞았습니다.</div><div class="ex">예) <b>뒤 자르기</b> · 포스코처럼 <b>공고로 인적성 일정을 미리 알려 주는 회사</b>는 마감일부터 뒤 자르기를 씁니다. 포스코 2026 하반기는 공고에 PAT 10/10(토)이 적혀 있고 과거 「서류 발표 → 인적성」 간격이 2·6·6·7영업일입니다. PAT 이후인 10/12주(44%)가 빠지고 그 확률이 인적성 2~7영업일 전 날들로 옮겨 가 9/28주 16% → 45%, 10/5주 34% → 53%가 됩니다. 여기에 10/1까지 발표가 없었다는 앞 자르기를 더하면 <b>10/2(28.5%)와 10/6~8(71.5%)만 남고</b>, 실제 발표는 10/2(금)였습니다. 현대차처럼 인적성 날짜를 서류 합격자에게만 알리는 회사는 발표 전에는 날짜를 알 수 없어 뒤 자르기를 쓰지 못합니다.</div><div class="hfig" data-f="9"></div></li>
+        <li><b>1순위 날과 유력 주 고르기</b>「가장 유력한 날」은 확률이 가장 높은 날을 그대로 고르지 않고, <b>그 날의 확률 − 0.05 × (그 날에서 다른 후보 날들까지 거리의 확률 가중 합, 달력일)</b>이 가장 큰 날로 고릅니다. 확률이 비슷하면 분포의 가운데에 가까운 날이 뽑히는 셈입니다. 「가장 유력한 주」는 그 주(월~금) 날짜 확률의 합이 가장 큰 주라, 둘이 다른 주에 있을 수 있습니다.
+          <div class="why"><b>왜?</b> 확률이 비슷한 봉우리가 멀리 떨어져 있을 때 가장자리 봉우리를 고르면, 틀렸을 때 오차가 크게 납니다. 확률이 가장 높은 날을 그대로 고를 때와 비교하면, 정확히 맞는 비율은 비슷하고(2025년~2026 상반기 87회차 23% → 23%, 2026 하반기 57회차 19% → 18%) 평균 오차는 2.97 → 2.70영업일, 2.84 → 2.82영업일로 줄었습니다. 확률이 가장 높은 날은 과거 기록 한두 개 때문에 튀어나온 값인 경우가 많기 때문입니다. 0.05는 2026 하반기 채점 후 2024년~2026 상반기 기록으로 다시 고른 값입니다(이전 0.02). 주는 날짜 하루(보통 10% 안팎)보다 확률이 30~40%대로 높아 일정을 잡는 데 더 쓸모 있고, 1순위 날이 든 주보다 주별 합이 가장 큰 주가 더 자주 맞았습니다(54% 대 50%).</div>
+          <div class="ex">예) 현대차 2026 하반기는 <b>1순위 날이 10/2(금, 17.7%)</b>, 2·3순위가 10/7(수)·10/1(목)이고, <b>유력 주는 9/28주(49.1%)</b>, 다음이 10/5주(32.6%)입니다. 실제 발표 10/2(금)로 1순위 날과 유력 주가 모두 맞았습니다. 다만 1순위 날 확률은 18% 정도라 하루만 보기보다 주를 함께 보시길 권합니다.</div><div class="hfig" data-f="10"></div></li>
+        <li><b>기록이 적은 회사</b>기록이 3회 미만이면 예측하지 않고 관찰 목록에 두었다가 3회가 쌓이면 예측을 시작합니다. 예측 중이라도 기록이 적거나 오차가 큰 회사는 「!」로 신뢰도 주의를 표시합니다.
+          <div class="why"><b>왜?</b> 기록 1~2회로 만든 분포는 사실상 그 날짜를 다시 말하는 것에 가까워 확률로서 의미가 약하기 때문입니다.</div></li>
+      </ol>
+      <div class="howto-apt"><b>인적성 결과 예측은 이렇게 다릅니다</b><ul>
+        <li>기준일은 서류 마감일이 아니라 <b>인적성 종료일</b>(본인 응시일이 아닌 전체 일정의 마지막 날)입니다.</li>
+        <li>2~4단계 대신 <b>이 회사의 과거 간격을 그대로 분포로</b> 씁니다(최근일수록 크게, 4회차 전이 절반). 간격이 2~10영업일로 짧고 회사마다 일정해서, 최근 흐름을 따라가는 서류 방식보다 날짜가 잘 맞았습니다(2024년 이후 57회차 평균 오차 2.26 대 2.42영업일).</li>
+        <li>다른 회사들의 <b>인적성 결과</b> 간격 모양을 40% 섞어(서류 기록은 섞지 않음) 기록이 적은 회사도 한두 날짜에 몰리지 않게 하고, 앞뒤 1~2일로 번지게 한 뒤 확률을 완만하게 조정합니다. 조정 전에는 유력 주 확률이 실제 적중보다 높게 나왔습니다(평균 67% 대 실제 56%).</li>
+        <li>발표 요일 반영(6단계)은 하지 않습니다. 인적성 결과는 계열 안에서도 요일이 제각각이라 효과가 없었습니다. 1순위 날은 확률이 가장 높은 날입니다.</li>
+        <li>인성·적성을 따로 보는 회사는 아직 결과가 안 난 검사의 종료일을 기준으로 다시 예측합니다.</li>
+      </ul></div>
+      <p class="howto-note">날짜 오차는 모두 <b>영업일</b>(주말·공휴일 제외)로 셉니다. 위 「이 예측은 얼마나 맞나」 수치는 이 방법으로 각 회차를 그때 알 수 있던 기록만으로 다시 예측해 채점한 결과입니다. 2026년 10월 2~4단계를 지금 방식으로 바꿨습니다. 이전 방식(최근 회차 비중 + 추세 보정 + 다른 회사 간격 빌리기)과 2026 하반기 55회차로 비교하면 유력 주 적중은 43.6% 대 45.5%(1회차 차이)로 비슷하고, 가장 유력한 날의 평균 오차는 2.76 대 3.09영업일로 지금 방식이 작았습니다. 반기 채점 후 3·4·8단계의 값(64, 4회차, 0.05)을 다시 골랐습니다. 회사 과거 간격의 중앙값으로 유력 주를 고르는 방식도 시험했지만, 매일 최신 기록으로 예측하는 실제 조건에서는 2026 하반기 주 적중이 2회차 높은 대신 날짜 정확도와 이전 시즌 성적이 낮아 쓰지 않습니다. 계열사 간 일정이나 회사별 발표 요일 같은 정보는 실험해 본 결과 정확도가 오르지 않아 쓰지 않습니다.</p>
+    </details>
+  </section>
+
+
+  <section class="updsec" aria-labelledby="upd-h"><h2 id="upd-h">데이터 갱신</h2>
+  <div class="upd" id="upd"><div class="updrow"><span class="updbadge">마지막 갱신</span><b id="upd-date"></b><span id="upd-pc" class="updpc" hidden></span><span id="upd-sum" class="updsum"></span></div>
+    <details id="upd-log"><summary>오늘 소식·갱신 내역 보기</summary><div id="upd-list"></div></details></div>
+  </section>
+
+  <section aria-labelledby="vox-h" id="vox" class="vox open">
+    <div class="voxhd"><div><h2 id="vox-h">사용자 소리함</h2><p class="voxtag">틀린 일정, 버그, 개선 제안, 받은 전형 안내를 알려 주세요. 관리자가 직접 읽습니다.</p></div><button type="button" id="vox-open" class="voxbtn" aria-expanded="true" hidden>접기</button></div>
+    <p class="sub">버그, 불편한 점, 틀린 정보, 지원자로서 받은 일정 안내를 알려 주세요. 관리자가 직접 읽고, 일정 제보는 다른 출처로 한 번 더 확인한 뒤 반영합니다. 이름·연락처 같은 개인정보는 적지 마세요.</p>
+    <form id="vox-f" class="voxf" novalidate>
+      <label for="vox-t">유형<select id="vox-t"><option>일정 제보</option><option>잘못된 정보</option><option>버그 신고</option><option>개선 제안</option><option>기타</option></select></label>
+      <label for="vox-co">관련 회사 <small>비워도 됨</small><input id="vox-co" placeholder="예: LG이노텍" autocomplete="off"></label>
+      <label for="vox-src" class="wide">근거·출처 <small>비워도 됨 · 일정 제보면 안내 메일/문자 문구, 공고 링크 등</small><input id="vox-src" placeholder="예: 서류 합격 메일에 '인적성 10/5(월) 09시'" autocomplete="off"></label>
+      <label for="vox-m" class="full">내용<textarea id="vox-m" rows="4" maxlength="800" placeholder="예: LG이노텍 인적성이 10/3이 아니라 10/5로 안내받았습니다."></textarea><small id="vox-n">0/800</small></label>
+      <div class="full voxact"><a id="vox-go" class="go voxgo" href="#" target="_blank" rel="noopener">소리함에 보내기 ↗</a><span id="vox-st" class="voxst" aria-live="polite"></span></div>
+    </form>
+  </section>
+
+  <footer>공식 일정이 아닌 추정치입니다. 자소설닷컴 채팅 기록에서 과거 회차의 마감→발표 간격(영업일, 공휴일 반영)을 모아 학습했습니다. 인적성 칸은 올해 공식 공지·지원자에게 온 안내로 확인된 일정을 우선 표시하고, 없으면 회사별 과거 관행으로 추정합니다. 확정 여부는 배지로 구분합니다.</footer>
+</div>
+<script id="boot">
+/* Loads data/*.json, rebuilds the md/cfg blocks the app reads, then runs model.js and app.js in order. */
+(function(){
+  var F=["records","companies","postings","ledger","news","meta"],MDK=["hol","pairs","pool","apt","aptPool"],CFK=["perf","companies","postings","asof","asofAt","ledger","ledgerV1","watch","aptPostings","news","aptSched","intSched","devlog","aptLedger","ledgerArchive","flow","trkExcl","postTitles","upcoming","postStart","pendingPosts","postChkAt","intRes"];
+  Promise.all(F.map(function(f){return fetch('data/'+f+'.json',{cache:'no-cache'}).then(function(r){if(!r.ok)throw new Error(f+'.json '+r.status);return r.json()})})).then(function(parts){
+    var all=Object.assign.apply(null,[{}].concat(parts)),md={},cfg={};
+    MDK.forEach(function(k){md[k]=all[k]});CFK.forEach(function(k){cfg[k]=all[k]});
+    Object.keys(all).forEach(function(k){if(!(k in md)&&!(k in cfg))cfg[k]=all[k]});
+    var ref=document.currentScript||document.getElementById('boot');
+    [['md',md],['cfg',cfg]].forEach(function(x){var s=document.createElement('script');s.id=x[0];s.type='application/json';s.textContent=JSON.stringify(x[1]);ref.before(s)});
+    ['model.js','app.js'].forEach(function(src){var s=document.createElement('script');s.src=src;s.async=false;document.body.appendChild(s)});
+  }).catch(function(e){console.error(e);var p=document.createElement('p');p.style.cssText='margin:16px;color:#d93025';p.textContent='데이터를 불러오지 못했습니다. 새로고침해 주세요. ('+e.message+')';document.body.prepend(p)});
+})();
+</script>
+
+
+
+
+
+<button type="button" class="topfab" id="topfab" aria-label="맨 위로" title="맨 위로" hidden><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" aria-hidden="true"><path d="M12 19V5M5 12l7-7 7 7"/></svg></button>
+<a href="#vox" class="voxfab" id="voxfab" aria-label="사용자 소리함으로 이동"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M21 12a8 8 0 0 1-11.6 7.1L4 20l1-4.6A8 8 0 1 1 21 12z"/></svg>의견·제보</a>
+
+
+</body></html>
