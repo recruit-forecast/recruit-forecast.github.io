@@ -146,7 +146,7 @@ function topDays(r){return rankDays(r.days).slice(0,3)}
 let rows=[],reqs=[];
 // Worker 전송: Turnstile(사람 확인)은 처음 보낼 때만 스크립트를 불러옴
 let TSP=null;const tsLoad=()=>TSP||(TSP=new Promise((ok,no)=>{const s=document.createElement('script');s.src='https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit';s.async=true;s.onload=()=>ok(window.turnstile);s.onerror=()=>{TSP=null;no(0)};document.head.appendChild(s)}));
-const tsToken=async el=>{const T=await tsLoad();el.hidden=false;return new Promise((ok,no)=>{el.dataset.wid=T.render(el,{sitekey:TS_KEY,size:'flexible',callback:ok,'error-callback':()=>no(403),'expired-callback':()=>no(403)})})};
+const tsToken=async(el,ask)=>{const T=await tsLoad();el.hidden=false;return new Promise((ok,no)=>{el.dataset.wid=T.render(el,{sitekey:TS_KEY,size:'flexible',callback:t=>{if(ask)ask(false);ok(t)},'before-interactive-callback':()=>ask&&ask(true),'error-callback':()=>no(403),'expired-callback':()=>no(403)})})};
 const tsDone=el=>{try{if(el.dataset.wid)window.turnstile.remove(el.dataset.wid)}catch(e){}delete el.dataset.wid;el.hidden=true};
 const wPost=(p,b)=>fetch(WORKER+p,{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify(b)}).then(r=>{if(!r.ok)throw r.status;return r.json()});
 const WERR=s=>s===403?'사람 확인에 실패했습니다. 잠시 뒤 다시 시도해 주세요.':s===429?'짧은 시간에 너무 많이 보냈습니다. 한 시간 뒤 다시 시도해 주세요.':'보내지 못했습니다. 잠시 뒤 다시 시도해 주세요.';
@@ -154,7 +154,7 @@ const CID=(()=>{try{let c=localStorage.getItem('sf-cid');if(!c){c=Math.random().
 // 「발표 났어요」: 마감(기준일)이 지났고 아직 발표 기록이 없는 행. 이 브라우저에서 보낸 날짜를 기억함
 const REPS=(()=>{try{return JSON.parse(localStorage.getItem('sf-rep')||'{}')}catch(e){return {}}})();
 const repId=r=>MODE+'|'+r.K+'|'+r.dl;
-const REPB=(r,i)=>WORKER&&r.type==='pred'&&r.K&&r.dl&&r.dl<todayKST()?`<button type="button" class="repb${REPS[repId(r)]?' done':''}" data-repi="${i}">${REPS[repId(r)]?'제보함 · '+md(REPS[repId(r)]):'발표 났어요'}</button>`:'';
+const REPB=(r,i)=>WORKER&&r.type==='pred'&&r.K&&r.dl&&r.dl<todayKST()?`<button type="button" class="repb${REPS[repId(r)]?' done':''}" data-repi="${i}">${REPS[repId(r)]?'알림 보냄 · '+md(REPS[repId(r)]):'발표 알리기 ＋'}</button>`:'';
 let FAV=[];try{FAV=JSON.parse(localStorage.getItem('sf-fav')||'[]')}catch(e){}
 const isFav=n=>FAV.includes(n);function saveFav(){try{localStorage.setItem('sf-fav',JSON.stringify(FAV))}catch(e){}}
 function togFav(n){FAV=isFav(n)?FAV.filter(x=>x!==n):[...FAV,n];saveFav();render();renderHot()}
@@ -435,6 +435,9 @@ document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest
 const P=C.perf;
 
 $('vox-m').oninput=()=>{$('vox-n').textContent=$('vox-m').value.length+'/800'};
+// 회사·근거 칸은 일정 제보·잘못된 정보일 때만 받음. 다른 유형에서는 비우고 비활성
+const voxFields=()=>{const need=['일정 제보','잘못된 정보'].includes($('vox-t').value);['vox-co','vox-src'].forEach(id=>{const x=$(id);if(!need&&x.value){x.value='';x.dispatchEvent(new Event('input'))}x.disabled=!need;x.closest('label').classList.toggle('off',!need)})};
+$('vox-t').addEventListener('change',voxFields);voxFields();
 if(!WORKER){
 const voxUrl=()=>{const one=v=>v.replace(/\s*\n+\s*/g,' / ');return FORM+'?'+[['1117826909',$('vox-co').value.trim()||'(없음)'],['817845353',one($('vox-m').value.trim())],['56246624','[소리함] '+$('vox-t').value],['1799121819',one($('vox-src').value.trim())||'-']].map(([k,v])=>'entry.'+k+'='+encodeURIComponent(v)).join('&')+'&submit=Submit'};
 const voxSync=()=>{$('vox-go').href=voxUrl()};['vox-t','vox-co','vox-src','vox-m'].forEach(id=>{$(id).addEventListener('input',voxSync);$(id).addEventListener('change',voxSync)});voxSync();
@@ -445,7 +448,7 @@ $('vox-go').onclick=e=>{if($('vox-m').value.trim().length<5){e.preventDefault();
   g.textContent='소리함에 보내기';g.removeAttribute('target');g.removeAttribute('rel');$('vox-f').onsubmit=e=>e.preventDefault();
   g.onclick=async e=>{e.preventDefault();if(g.dataset.busy)return;const m=$('vox-m').value.trim();st.style.color='#d93025';if(m.length<5){$('vox-m').focus();st.textContent='내용을 조금 더 적어 주세요.';return}
     g.dataset.busy=1;st.style.color='';st.textContent='보내는 중…';
-    try{const ts=await tsToken(tb);await wPost('/voice',{t:$('vox-t').value,co:$('vox-co').value,src:$('vox-src').value,m,ts});st.textContent='보냈습니다. 관리자가 직접 읽고 반영합니다.';$('vox-m').value='';$('vox-src').value='';$('vox-n').textContent='0/800'}
+    try{const ts=await tsToken(tb,a=>{st.textContent=a?'아래 사람 확인을 마치면 보내집니다.':'보내는 중…'});await wPost('/voice',{t:$('vox-t').value,co:$('vox-co').value,src:$('vox-src').value,m,ts});st.textContent='보냈습니다. 관리자가 직접 읽고 반영합니다.';$('vox-m').value='';$('vox-src').value='';$('vox-n').textContent='0/800'}
     catch(x){st.style.color='#d93025';st.textContent=WERR(x)}finally{delete g.dataset.busy;tsDone(tb)}}}
 // 「발표 났어요」 작은 창: 발표일(기본 오늘) → 사람 확인 → 보내기
 if(WORKER){const RB=document.createElement('div');RB.className='whytip repbox';RB.hidden=true;RB.setAttribute('role','dialog');document.body.appendChild(RB);let rbFor=null;
@@ -457,8 +460,8 @@ document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest
   const go=RB.querySelector('.go'),st=RB.querySelector('small'),inp=RB.querySelector('input'),tb=RB.querySelector('.tsbox');RB.querySelector('.lnk').onclick=rbClose;
   go.onclick=async()=>{const d=inp.value;if(!d||d<mn||d>T){st.style.color='#d93025';st.textContent=`${md(mn)}부터 오늘 사이 날짜를 골라 주세요.`;return}
     go.disabled=true;st.style.color='';st.textContent='보내는 중…';
-    try{const ts=await tsToken(tb);await wPost('/report',{mode:MODE,key:r.K,label:r.label,hk:r.hk,base:r.dl,date:d,cid:CID,ts});REPS[id]=d;try{localStorage.setItem('sf-rep',JSON.stringify(REPS))}catch(_){}
-      st.textContent='보냈습니다. 고맙습니다.';b.classList.add('done');b.textContent='제보함 · '+md(d);setTimeout(()=>{if(rbFor===b)rbClose()},1200)}
+    try{const ts=await tsToken(tb,a=>{st.textContent=a?'아래 사람 확인을 마치면 보내집니다.':'보내는 중…'});await wPost('/report',{mode:MODE,key:r.K,label:r.label,hk:r.hk,base:r.dl,date:d,cid:CID,ts});REPS[id]=d;try{localStorage.setItem('sf-rep',JSON.stringify(REPS))}catch(_){}
+      st.textContent='보냈습니다. 고맙습니다.';b.classList.add('done');b.textContent='알림 보냄 · '+md(d);setTimeout(()=>{if(rbFor===b)rbClose()},1200)}
     catch(x){st.style.color='#d93025';st.textContent=WERR(x);go.disabled=false}finally{tsDone(tb)}}});
 addEventListener('keydown',e=>{if(e.key==='Escape'&&!RB.hidden)rbClose()})}
 let BT;function computeBT(){BT=(()=>{const wk=s=>{const t=pd(s).getTime(),wd=(pd(s).getUTCDay()+6)%7;return iso(t-wd*DAY)};let n=0,hit=0,ex=0,ae=[];const cos=new Set();
