@@ -1,0 +1,30 @@
+name: validate
+
+# Required check on every PR into main (branch protection). Label `edits-existing` turns changes to
+# existing records from errors into a reviewed list; format errors still block.
+on:
+  pull_request:
+    types: [opened, synchronize, reopened, labeled, unlabeled]
+
+permissions:
+  contents: read
+
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: npx playwright install --with-deps chromium
+      - name: Validator self-test
+        run: node --test tests/validate.test.mjs
+      - name: Data and page check
+        env:
+          ALLOW: ${{ contains(github.event.pull_request.labels.*.name, 'edits-existing') && '--allow-existing' || '' }}
+        run: node scripts/validate.mjs --head=. --base=origin/${{ github.base_ref }} --page $ALLOW

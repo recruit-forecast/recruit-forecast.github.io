@@ -22,6 +22,15 @@ jobs:
       url: ${{ steps.deployment.outputs.page_url }}
     steps:
       - uses: actions/checkout@v4
+      # Last gate before going public: format rules + page smoke test (PRs were already checked
+      # against main; this also covers an admin's direct push).
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: npx playwright install --with-deps chromium
+      - run: node scripts/validate.mjs --head=. --page
       # Publish only the site itself; tests/ (including the v313 baseline page) stays out of Pages.
       - name: Collect site files
         run: |
