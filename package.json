@@ -2,7 +2,7 @@
   "name": "recruit-forecast-site",
   "private": true,
   "scripts": {
-    "test": "node --test tests/",
+    "test": "node --test \"tests/*.test.mjs\"",
     "ledger": "node scripts/ledger.mjs --write",
     "validate": "node scripts/validate.mjs --head=. --base=origin/main --page",
     "equivalence": "node tests/equivalence.cjs"

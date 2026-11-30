@@ -23,7 +23,7 @@ jobs:
       - run: npm ci
       - run: npx playwright install --with-deps chromium
       - name: Script tests (validate, ledger)
-        run: node --test tests/
+        run: node --test "tests/*.test.mjs"
       - name: Data and page check
         env:
           ALLOW: ${{ contains(github.event.pull_request.labels.*.name, 'edits-existing') && '--allow-existing' || '' }}
