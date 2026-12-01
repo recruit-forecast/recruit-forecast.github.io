@@ -1,3 +1,12 @@
+// 옛 주소(Claude Artifact)에서 옮겨 온 브라우저 저장 내역: 이동 안내 페이지의 「내 목록 옮기기」가 #import=…로 넘김.
+// 목록·즐겨찾기는 지금 것과 합치고(중복 제거), 보기 설정은 비어 있을 때만 채움. 받은 뒤 주소에서 바로 지움.
+const IMPORTED=(()=>{try{const m=location.hash.match(/^#import=([A-Za-z0-9_-]+)$/);if(!m)return 0;history.replaceState(null,'',location.pathname+location.search);
+  const b=m[1].replace(/-/g,'+').replace(/_/g,'/');const j=JSON.parse(decodeURIComponent(escape(atob(b+'='.repeat((4-b.length%4)%4)))));if(!j||j.v!==1||typeof j.d!=='object')return 0;
+  const L=localStorage,P=k=>{try{return JSON.parse(L.getItem(k)||'null')}catch(e){return null}},U=(a,b)=>{const seen=new Set(),out=[];for(const x of [...(a||[]),...(b||[])]){if(x===null||(typeof x!=='string'&&typeof x!=='object'))continue;const k=JSON.stringify(x);if(!seen.has(k)){seen.add(k);out.push(x)}}return out};let n=0;
+  for(const k of ['sf2','sf2apt','sf2int']){const o=j.d[k];if(!o||typeof o!=='object')continue;const c=P(k)||{};const rows=U(o.rows,c.rows),reqs=U(o.reqs,c.reqs);n+=rows.length-(c.rows||[]).length;L.setItem(k,JSON.stringify({...c,rows,reqs}))}
+  if(Array.isArray(j.d['sf-fav']))L.setItem('sf-fav',JSON.stringify(U(j.d['sf-fav'],P('sf-fav'))));
+  for(const k of ['sf-sort','sf-cal','sf-cosort','sf-mode'])if(typeof j.d[k]==='string'&&L.getItem(k)===null)L.setItem(k,j.d[k]);
+  return Math.max(n,0)+1}catch(e){return -1}})();
 const USEV1=(()=>{try{if(/[?&#]model=v1\b/.test(location.search+location.hash))return true;return localStorage.getItem('sf-model')==='v1'}catch(e){return false}})();
 let M=mkM();const MDOC=M,MAPT=mkM(),MV1=mkM();MDOC.setT(0.7);MDOC.setW(1);MDOC.setV2(!USEV1);MV1.setT(0.7);MV1.setW(1);MAPT.setT(0.55);
 
@@ -687,3 +696,4 @@ document.addEventListener('pointerdown',e=>{if(e.pointerType!=='mouse'||e.button
 document.addEventListener('pointermove',e=>{if(!W)return;const dx=e.clientX-x0;if(!mv&&Math.abs(dx)>4){mv=true;W.classList.add('drg')}if(mv){W.scrollLeft=s0-dx;e.preventDefault()}});
 const end=()=>{if(!W)return;W.classList.remove('drg');if(mv){const c=ev=>{ev.stopPropagation();ev.preventDefault();removeEventListener('click',c,true)};addEventListener('click',c,true);setTimeout(()=>removeEventListener('click',c,true),0)}W=null};
 document.addEventListener('pointerup',end);document.addEventListener('pointercancel',end)})();
+if(IMPORTED){const t=document.createElement('div');t.className='imptoast';t.setAttribute('role','status');t.textContent=IMPORTED>0?(IMPORTED>1?`예전 주소에서 찾아본 공고 ${IMPORTED-1}개와 즐겨찾기를 옮겨 왔습니다.`:'예전 주소의 설정을 옮겨 왔습니다.'):'예전 목록을 옮기지 못했습니다.';document.body.appendChild(t);setTimeout(()=>t.classList.add('out'),5000);setTimeout(()=>t.remove(),5600)}

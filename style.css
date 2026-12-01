@@ -362,3 +362,5 @@ td.ctl .repi.done{border-style:solid;border-color:#bfe3cb;background:#effaf2;col
 tr:not(.open) td.apt .sch .l2 .resd,tr:not(.open) td.intv .sch .l2 .resd{display:inline;margin:0 0 0 4px}
 .cctl .repi{display:inline-grid;place-items:center;padding:4px 8px;border-radius:7px;border:1px dashed #8fa9ef;background:#f3f6ff;color:#2f6bff;line-height:1}
 .cctl .repi.done{border-style:solid;border-color:#bfe3cb;background:#effaf2;color:#16a34a}
+.imptoast{position:fixed;left:50%;bottom:calc(18px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);z-index:70;background:#1b2130;color:#fff;font-size:14px;font-weight:700;padding:10px 18px;border-radius:999px;box-shadow:0 6px 20px rgba(16,24,40,.25);max-width:calc(100vw - 32px);transition:opacity .5s}
+.imptoast.out{opacity:0}
