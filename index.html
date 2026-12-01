@@ -1,4 +1,4 @@
-<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="robots" content="noindex"><link rel="stylesheet" href="style.css"><link rel="icon" type="image/svg+xml" href="logo.svg"></head><body>
+<!doctype html><html lang="ko"><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="robots" content="noindex"><link rel="stylesheet" href="style.css"><link rel="icon" type="image/svg+xml" href="logo.svg"></head><body>
 <title>서류 발표 예측기</title>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700;800&family=IBM+Plex+Mono:wght@500;600&display=swap" rel="stylesheet">
@@ -15,7 +15,7 @@
       <li><b>공식 일정이 아닌 통계적 추정입니다.</b> 과거 "마감→발표" 간격으로 확률을 냅니다. 가장 유력한 주가 맞는 비율은 약 <b id="lim-week"></b>이고, 날짜 하나를 정확히 맞히는 경우는 드뭅니다.</li>
       <li><b>과거 기록은 커뮤니티 기준입니다.</b> 채팅방에 결과 이야기가 쏟아진 날을 발표일로 봤기 때문에 실제와 하루 정도 어긋날 수 있고, 직무·계열사별로 따로 발표하는 경우는 구분하지 못합니다.</li>
       <li><b>대졸 신입 공채와 채용연계형(전환형) 인턴만 예측합니다.</b> 경력·체험형 인턴은 지원하지 않으며, 인턴은 기록이 있는 회사만 가능하고, 인적성 칸은 올해 확인된 일정(보라색 「확정」·「지원자 확인」)을 먼저 보여 주고, 없을 때만 과거 관행으로 추정합니다(점선 「관행」).</li>
-      <li>틀린 정보나 불편한 점은 맨 아래 <a href="#vox">사용자 소리함</a>으로 알려 주세요. 검색 기록은 이 브라우저에만 저장됩니다. '요청 보내기'를 누를 때만 회사·공고·마감일이 관리자에게 전달됩니다.</li>
+      <li>틀린 정보나 불편한 점은 맨 아래 <a href="#vox">사용자 소리함</a>으로 알려 주세요. 검색 기록은 이 브라우저에만 저장됩니다. '요청 보내기'·'발표 알리기'·소리함을 누를 때만 그 내용(회사·공고·마감일·발표일 등)이 관리자에게 전달되며, 발표 알리기는 같은 사람의 중복 제보를 가려내려고 이 브라우저의 무작위 식별값도 함께 보냅니다.</li>
     </ul>
     <button type="button" class="limmore" id="limmore" aria-expanded="false">나머지 안내 4개 더 보기</button>
   </aside>
@@ -59,7 +59,7 @@
       <div class="tools" id="tools" hidden><span id="cal-note" class="calnote" hidden></span><button type="button" id="cal-btn" class="view" aria-pressed="false"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></svg><span id="cal-lab">달력으로 보기</span></button><span class="sorts" role="group" aria-label="정렬"><span class="tlab">정렬</span><button type="button" id="sort-dl" aria-pressed="false">마감 빠른 순</button><button type="button" id="sort-date" aria-pressed="false">발표 빠른 순</button></span></div></div>
     <div class="favbar" id="favbar" hidden></div>
     <div id="tblbox"></div>
-    <div class="legend"><span><i class="sw" style="background:#ff6a3d"></i>가장 유력한 주</span><span><i class="sw" style="background:#ffc9a8"></i>칸이 진할수록 확률 높음</span><span><i class="sw" style="background:#e9f8ef;border:1px solid #16a34a"></i>발표 완료</span><span>⋮⋮ 끌어서 순서 변경</span><span><b style="color:#f5a300;font-size:14px">★</b> <b style="color:#b07800">즐겨찾기</b>: 다음 시즌에도 한 번에 불러오기</span></div>
+    <div class="legend"><span><i class="sw" style="background:#ff6a3d"></i>가장 유력한 주</span><span><i class="sw" style="background:#ffc9a8"></i>칸이 진할수록 확률 높음</span><span><i class="sw" style="background:#e9f8ef;border:1px solid #16a34a"></i>발표 완료</span><span>⋮⋮ 끌어서 순서 변경</span><span><b style="color:#f5a300;font-size:14px">★</b> <b style="color:#8f6200">즐겨찾기</b>: 다음 시즌에도 한 번에 불러오기</span></div>
     <div class="clrwrap"><button type="button" id="clr-rows" class="clr">결과 전체 지우기</button></div>
     <div id="calbox"></div>
   </section>
@@ -84,7 +84,7 @@
           <div class="ex">예) 12회를 따라가면 수준이 18 → 14.5 → 13.2 → 12.0 → 10.3 → 11.0 → 9.8 → 12.3 → 11.5 → 12.6 → 12.2 → 13.0으로 바뀌고, <b>예상 간격 12.9영업일</b>이 됩니다. 첫 회차(18일)처럼 튄 기록은 금방 잊히고, 최근 14·12·14일 쪽으로 따라갑니다. 단순 평균은 12.3일, 중앙값은 12일이고 실제 발표는 12영업일(10/2)이었습니다.</div><div class="hfig" data-f="L"></div></li>
         <li><b>예상이 빗나간 정도 얹기</b>예상 간격 하나로는 확률을 말할 수 없으므로, 2단계와 같은 방법으로 과거 각 회차를 <b>그 직전까지의 기록만으로 예측했을 때 실제가 며칠 빗나갔는지</b>(실제 − 예상)를 모든 회사의 <b>서류 발표 기록</b>에서 모읍니다(인적성·면접 기록은 섞지 않음). 이 빗나간 폭을 이번 예상 간격에 하나씩 더하면 간격별 확률이 됩니다. 자기 회사의 빗나간 폭은 기록 수 n에 따라 <b>n/(n+64)</b>만큼 더 반영하고, 각 값은 앞뒤 날짜로 조금(표준편차 1.5일) 번지게 둡니다.
           <div class="why"><b>왜?</b> 필요한 건 「이 예상이 보통 며칠 빗나가는가」입니다. 다른 회사의 간격 자체를 빌리면 그 회사가 보통 며칠 걸리는지까지 섞이지만, 같은 방법의 빗나간 폭만 빌리면 중심은 이 회사의 예상 간격에 그대로 두고 넓이만 현실에 맞출 수 있습니다. 한 회사의 빗나간 기록은 몇 개뿐이라 그대로 믿으면 확률을 과신하게 되어, 모든 회사의 기록을 바탕으로 두고 자기 회사 몫을 기록 수만큼 늘립니다. 64는 2026 하반기 채점 후 2024년~2026 상반기 기록으로 다시 고른 값으로(이전 24), 자기 회사의 빗나간 폭은 기록이 10회 넘게 쌓여도 15% 안팎만 반영됩니다. 앞뒤로 번지게 하는 건 과거 발표일 자체가 하루쯤 어긋날 수 있고, 한 번도 없던 간격이 0%로 남지 않게 하기 위해서입니다. 오래된 빗나간 폭에 비중을 덜 주는 방법도 시험했지만 정확도가 달라지지 않아 같은 비중으로 둡니다.</div>
-          <div class="ex">예) 마감 9/14 이전 기록으로 만든 빗나간 폭 229개 중 −1~+1일이 35%, −3~+3일이 69%입니다. 현대차 자신의 빗나간 폭은 11개(−7.0부터 +5.5까지)라 11/(11+64) = <b>15%</b>만큼 반영됩니다. 이를 12.9일 둘레에 얹으면 12일(10.6%)을 꼭대기로 한 언덕 하나가 됩니다.</div><div class="hfig" data-f="E"></div></li>
+          <div class="ex">예) 마감 9/14 이전 기록으로 만든 빗나간 폭 <span data-qp="n">229</span>개 중 −1~+1일이 <span data-qp="p1">35</span>%, −3~+3일이 <span data-qp="p3">69</span>%입니다. 현대차 자신의 빗나간 폭은 11개(−7.0부터 +5.5까지)라 11/(11+64) = <b>15%</b>만큼 반영됩니다. 이를 12.9일 둘레에 얹으면 12일(10.6%)을 꼭대기로 한 언덕 하나가 됩니다.</div><div class="hfig" data-f="E"></div></li>
         <li><b>회사 고유 모양 섞기</b>3단계 분포는 언덕 하나라, 회사마다 반복되는 모양(빠른 해와 늦은 해로 갈리는 식)을 담지 못합니다. 그래서 이 회사의 과거 간격(<b>같은 회사 인턴 공고 포함</b>)으로 만든 분포를 섞습니다. 최근일수록 크게(<b>4회차 전이 절반</b>) 두고 각 간격을 앞뒤로 조금(표준편차 1일) 번지게 한 뒤, 기록 수 n에 따라 <b>n/(n+10)</b>만큼 섞습니다.
           <div class="why"><b>왜?</b> 같은 회사도 전형 일정이 몇 가지 패턴으로 나뉘는 경우가 있어, 그 패턴의 날짜가 실제로 다시 나오곤 합니다. 기록이 많을수록 그 모양을 더 믿고, 적을수록 3단계 분포를 따릅니다. 인턴 공고도 같은 회사의 같은 조직이 진행하는 경우가 많아 함께 씁니다. 10은 2023~24년 기록으로 고른 값이고, 4회차는 2026 하반기 채점 후 2024년~2026 상반기 기록으로 다시 고른 값입니다(이전 2회차). 최근 흐름은 2단계의 수준 추정이 이미 따라가므로, 모양은 기록을 넓게 써서 한두 회차에 덜 휘둘리게 둡니다.</div>
           <div class="ex">예) 인턴 1회를 포함한 13회 → 13/(13+10) = <b>57%</b>, 3단계 분포는 43%. 회사 모양은 오래된 기록도 꽤 반영돼 10~12일(특히 11일)이 가장 높고, 섞으면 <b>10~14일이 11~13%대로 고른 넓은 언덕</b>이 됩니다(실제 12일은 12.8%).</div><div class="hfig" data-f="X"></div></li>
