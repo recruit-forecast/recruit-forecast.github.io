@@ -8,17 +8,11 @@
     <p class="sub">회사와 공고를 검색하면 과거 발표 기록으로 학습한 모델이 서류 합불 발표 주차와 유력한 날짜를 알려줍니다.</p>
   </header>
 
-  <aside class="limits" aria-labelledby="lim-h">
-    <h2 id="lim-h">먼저 읽어 주세요 · 이 페이지의 한계</h2>
-    <ul>
-      <li><b>실시간 정보가 아닙니다.</b> 관리자가 공고·일정(회사 채용 홈페이지·링커리어 등 공개 채용 정보·커뮤니티)과 자소설닷컴 채팅을 조사해 저장한 데이터로 계산합니다. <b>매 영업일 오전 9시 30분(공고)·오후 8시(전체)</b>에 갱신되며, 그 사이 나온 발표는 다음 갱신 때 반영됩니다(최근 반영 시각은 아래 「<a href="#upd-h">데이터 갱신</a>」).</li>
-      <li><b>공식 일정이 아닌 통계적 추정입니다.</b> 과거 "마감→발표" 간격으로 확률을 냅니다. 가장 유력한 주가 맞는 비율은 약 <b id="lim-week"></b>이고, 날짜 하나를 정확히 맞히는 경우는 드뭅니다.</li>
-      <li><b>과거 기록은 커뮤니티 기준입니다.</b> 채팅방에 결과 이야기가 쏟아진 날을 발표일로 봤기 때문에 실제와 하루 정도 어긋날 수 있고, 직무·계열사별로 따로 발표하는 경우는 구분하지 못합니다.</li>
-      <li><b>대졸 신입 공채와 채용연계형(전환형) 인턴만 예측합니다.</b> 경력·체험형 인턴은 지원하지 않으며, 인턴은 기록이 있는 회사만 가능하고, 인적성 칸은 올해 확인된 일정(보라색 「확정」·「지원자 확인」)을 먼저 보여 주고, 없을 때만 과거 관행으로 추정합니다(점선 「관행」).</li>
-      <li>틀린 정보나 불편한 점은 맨 아래 <a href="#vox">사용자 소리함</a>으로 알려 주세요. 검색 기록은 이 브라우저에만 저장됩니다. '요청 보내기'·'발표 알리기'·소리함을 누를 때만 그 내용(회사·공고·마감일·발표일 등)이 관리자에게 전달되며, 발표 알리기는 같은 사람의 중복 제보를 가려내려고 이 브라우저의 무작위 식별값도 함께 보냅니다.</li>
-    </ul>
-    <button type="button" class="limmore" id="limmore" aria-expanded="false">나머지 안내 4개 더 보기</button>
-  </aside>
+  <section class="updsec" aria-labelledby="upd-h"><h2 id="upd-h" class="sr">데이터 갱신</h2>
+  <div class="upd" id="upd"><div class="updrow"><span class="updbadge">마지막 갱신</span><b id="upd-date"></b><span id="upd-pc" class="updpc" hidden></span><span id="upd-sum" class="updsum"></span></div>
+    <details id="upd-log"><summary>오늘 소식·회사 소식 보기</summary><div id="upd-list"></div></details></div>
+  </section>
+
 
   <div class="tabwrap">
   <div class="modes" role="tablist" aria-label="예측 종류"><button type="button" role="tab" data-mode="doc">서류 발표일 예측</button><button type="button" role="tab" data-mode="apt">인적성 발표일 예측</button><button type="button" role="tab" data-mode="int" aria-selected="false">면접 <span class="demo nos">미지원</span></button></div>
@@ -69,10 +63,24 @@
     <div class="reqs" id="reqs"></div>
   </section>
 
-  <section aria-labelledby="perf-h">
-    <h2 id="perf-h">이 예측은 얼마나 맞나</h2>
+
+
+
+
+  <section class="info" aria-labelledby="info-h">
+    <h2 id="info-h">참고 정보</h2>
+    <p class="infosum" id="infosum"></p>
+    <div class="infotabs" role="group" aria-label="참고 정보 펼치기">
+      <button type="button" class="infob" data-p="acc" aria-expanded="false" aria-controls="p-acc">정확도 자세히</button>
+      <button type="button" class="infob" data-p="how" aria-expanded="false" aria-controls="p-how">예측 방법</button>
+      <button type="button" class="infob" data-p="dev" aria-expanded="false" aria-controls="p-dev">관리자 수정 내역</button>
+      <button type="button" class="infob" id="intro-re">이용 안내</button>
+    </div>
+    <div class="infop" id="p-acc" hidden>
     <div class="stats" id="stats"></div>
     <p class="caveat" id="caveat"></p>
+    </div>
+    <div class="infop" id="p-how" hidden>
     <details class="howto" id="howto"><summary>예측 방법 자세히 보기</summary>
       <p class="howto-lead">아래 예시는 모두 <b>현대자동차 2026 하반기(서류 마감 9/14, 실제 발표 10/2)</b>를 그 당시 알 수 있던 기록만으로 다시 예측한 최초 예측입니다. 숫자는 페이지가 실제로 쓰는 값이고, 그림의 주황 점선은 실제 발표입니다. 계산은 반올림 없이 끝까지 하고, 화면에는 소수 첫째 자리까지만(그림 막대 위 숫자는 정수로) 줄여 보여 줍니다.</p>
       <ol>
@@ -112,18 +120,14 @@
         <li>발표 요일 반영(6단계)은 하지 않습니다. 인적성 결과는 계열 안에서도 요일이 제각각이라 효과가 없었습니다. 1순위 날은 확률이 가장 높은 날입니다.</li>
         <li>인성·적성을 따로 보는 회사는 아직 결과가 안 난 검사의 종료일을 기준으로 다시 예측합니다.</li>
       </ul></div>
-      <p class="howto-note">날짜 오차는 모두 <b>영업일</b>(주말·공휴일 제외)로 셉니다. 위 「이 예측은 얼마나 맞나」 수치는 이 방법으로 각 회차를 그때 알 수 있던 기록만으로 다시 예측해 채점한 결과입니다. 2026년 10월 2~4단계를 지금 방식으로 바꿨습니다. 이전 방식(최근 회차 비중 + 추세 보정 + 다른 회사 간격 빌리기)과 2026 하반기 55회차로 비교하면 유력 주 적중은 43.6% 대 45.5%(1회차 차이)로 비슷하고, 가장 유력한 날의 평균 오차는 2.76 대 3.09영업일로 지금 방식이 작았습니다. 반기 채점 후 3·4·8단계의 값(64, 4회차, 0.05)을 다시 골랐습니다. 회사 과거 간격의 중앙값으로 유력 주를 고르는 방식도 시험했지만, 매일 최신 기록으로 예측하는 실제 조건에서는 2026 하반기 주 적중이 2회차 높은 대신 날짜 정확도와 이전 시즌 성적이 낮아 쓰지 않습니다. 계열사 간 일정이나 회사별 발표 요일 같은 정보는 실험해 본 결과 정확도가 오르지 않아 쓰지 않습니다.</p>
+      <p class="howto-note">날짜 오차는 모두 <b>영업일</b>(주말·공휴일 제외)로 셉니다. 「정확도 자세히」의 수치는 이 방법으로 각 회차를 그때 알 수 있던 기록만으로 다시 예측해 채점한 결과입니다. 2026년 10월 2~4단계를 지금 방식으로 바꿨습니다. 이전 방식(최근 회차 비중 + 추세 보정 + 다른 회사 간격 빌리기)과 2026 하반기 55회차로 비교하면 유력 주 적중은 43.6% 대 45.5%(1회차 차이)로 비슷하고, 가장 유력한 날의 평균 오차는 2.76 대 3.09영업일로 지금 방식이 작았습니다. 반기 채점 후 3·4·8단계의 값(64, 4회차, 0.05)을 다시 골랐습니다. 회사 과거 간격의 중앙값으로 유력 주를 고르는 방식도 시험했지만, 매일 최신 기록으로 예측하는 실제 조건에서는 2026 하반기 주 적중이 2회차 높은 대신 날짜 정확도와 이전 시즌 성적이 낮아 쓰지 않습니다. 계열사 간 일정이나 회사별 발표 요일 같은 정보는 실험해 본 결과 정확도가 오르지 않아 쓰지 않습니다.</p>
     </details>
+    </div>
+    <div class="infop" id="p-dev" hidden><div id="devbox"></div></div>
   </section>
 
-
-  <section class="updsec" aria-labelledby="upd-h"><h2 id="upd-h">데이터 갱신</h2>
-  <div class="upd" id="upd"><div class="updrow"><span class="updbadge">마지막 갱신</span><b id="upd-date"></b><span id="upd-pc" class="updpc" hidden></span><span id="upd-sum" class="updsum"></span></div>
-    <details id="upd-log"><summary>오늘 소식·갱신 내역 보기</summary><div id="upd-list"></div></details></div>
-  </section>
-
-  <section aria-labelledby="vox-h" id="vox" class="vox open">
-    <div class="voxhd"><div><h2 id="vox-h">사용자 소리함</h2><p class="voxtag">틀린 일정, 버그, 개선 제안, 받은 전형 안내를 알려 주세요. 관리자가 직접 읽습니다.</p></div><button type="button" id="vox-open" class="voxbtn" aria-expanded="true" hidden>접기</button></div>
+  <dialog aria-labelledby="vox-h" id="vox" class="vox open dlg">
+    <div class="voxhd"><div><h2 id="vox-h">의견·제보</h2><p class="voxtag">틀린 일정, 버그, 개선 제안, 받은 전형 안내를 알려 주세요. 관리자가 직접 읽습니다.</p></div><button type="button" class="dlgx" id="vox-x" aria-label="닫기">×</button></div>
     <p class="sub">버그, 불편한 점, 틀린 정보, 지원자로서 받은 일정 안내를 알려 주세요. 관리자가 직접 읽고, 일정 제보는 다른 출처로 한 번 더 확인한 뒤 반영합니다. 이름·연락처 같은 개인정보는 적지 마세요.</p>
     <form id="vox-f" class="voxf" novalidate>
       <label for="vox-t">유형<select id="vox-t"><option>일정 제보</option><option>잘못된 정보</option><option>버그 신고</option><option>개선 제안</option><option>기타</option></select></label>
@@ -132,7 +136,21 @@
       <label for="vox-m" class="full">내용<textarea id="vox-m" rows="4" maxlength="800" placeholder="예: LG이노텍 인적성이 10/3이 아니라 10/5로 안내받았습니다."></textarea><small id="vox-n">0/800</small></label>
       <div class="full voxact"><a id="vox-go" class="go voxgo" href="#" target="_blank" rel="noopener">소리함에 보내기 ↗</a><span id="vox-st" class="voxst" aria-live="polite"></span></div>
     </form>
-  </section>
+  </dialog>
+
+  <dialog id="intro" class="intro dlg" aria-labelledby="intro-h">
+    <h2 id="intro-h">먼저 읽어 주세요</h2>
+    <p class="disc">이 사이트의 날짜와 확률은 공개된 공고와 지원자 커뮤니티 기록으로 만든 <b>통계적 추정</b>이며, 회사의 공식 일정이 아닙니다. 정보가 틀리거나 늦게 반영될 수 있고, 운영자는 그 정확성을 보장하지 않습니다. 이 정보를 근거로 한 판단과 그 결과에 대한 책임은 이용자 본인에게 있습니다. 실제 일정은 반드시 회사의 공식 안내로 확인해 주세요.</p>
+    <ul>
+        <li><b>실시간 정보가 아닙니다.</b> 관리자가 공고·일정(회사 채용 홈페이지·링커리어 등 공개 채용 정보·커뮤니티)과 자소설닷컴 채팅을 조사해 저장한 데이터로 계산합니다. <b>매 영업일 오전 9시 30분(공고)·오후 8시(전체)</b>에 갱신되며, 그 사이 나온 발표는 다음 갱신 때 반영됩니다(최근 반영 시각은 아래 「<a href="#upd-h">데이터 갱신</a>」).</li>
+        <li><b>공식 일정이 아닌 통계적 추정입니다.</b> 과거 "마감→발표" 간격으로 확률을 냅니다. 가장 유력한 주가 맞는 비율은 약 <b id="lim-week"></b>이고, 날짜 하나를 정확히 맞히는 경우는 드뭅니다.</li>
+        <li><b>과거 기록은 커뮤니티 기준입니다.</b> 채팅방에 결과 이야기가 쏟아진 날을 발표일로 봤기 때문에 실제와 하루 정도 어긋날 수 있고, 직무·계열사별로 따로 발표하는 경우는 구분하지 못합니다.</li>
+        <li><b>대졸 신입 공채와 채용연계형(전환형) 인턴만 예측합니다.</b> 경력·체험형 인턴은 지원하지 않으며, 인턴은 기록이 있는 회사만 가능하고, 인적성 칸은 올해 확인된 일정(보라색 「확정」·「지원자 확인」)을 먼저 보여 주고, 없을 때만 과거 관행으로 추정합니다(점선 「관행」).</li>
+        <li>틀린 정보나 불편한 점은 오른쪽 아래 <a href="#vox">의견·제보</a> 버튼으로 알려 주세요. 검색 기록은 이 브라우저에만 저장됩니다. '요청 보내기'·'발표 알리기'·소리함을 누를 때만 그 내용(회사·공고·마감일·발표일 등)이 관리자에게 전달되며, 발표 알리기는 같은 사람의 중복 제보를 가려내려고 이 브라우저의 무작위 식별값도 함께 보냅니다.</li>
+      </ul>
+    <label class="introck"><input type="checkbox" id="intro-ok"> 위 내용을 확인했습니다</label>
+    <div class="introact"><button type="button" class="go" id="intro-go" disabled>확인</button></div>
+  </dialog>
 
   <footer>공식 일정이 아닌 추정치입니다. 자소설닷컴 채팅 기록에서 과거 회차의 마감→발표 간격(영업일, 공휴일 반영)을 모아 학습했습니다. 인적성 칸은 올해 공식 공지·지원자에게 온 안내로 확인된 일정을 우선 표시하고, 없으면 회사별 과거 관행으로 추정합니다. 확정 여부는 배지로 구분합니다.</footer>
 </main>
@@ -156,7 +174,7 @@
 
 
 <button type="button" class="topfab" id="topfab" aria-label="맨 위로" title="맨 위로" hidden><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" aria-hidden="true"><path d="M12 19V5M5 12l7-7 7 7"/></svg></button>
-<a href="#vox" class="voxfab" id="voxfab" aria-label="사용자 소리함으로 이동"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M21 12a8 8 0 0 1-11.6 7.1L4 20l1-4.6A8 8 0 1 1 21 12z"/></svg>의견·제보</a>
+<a href="#vox" class="voxfab" id="voxfab" aria-label="의견·제보 쓰기"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M21 12a8 8 0 0 1-11.6 7.1L4 20l1-4.6A8 8 0 1 1 21 12z"/></svg>의견·제보</a>
 
 
 </body></html>

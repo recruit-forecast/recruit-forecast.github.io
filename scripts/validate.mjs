@@ -228,6 +228,8 @@ export async function pageCheck(dir, asof) {
   try {
     for (const [w, h] of [[1905, 940], [390, 844]]) {
       const page = await browser.newPage({ viewport: { width: w, height: h } });
+      // a returning visitor: the first-visit notice is already confirmed (it would cover the page)
+      await page.addInitScript(() => { try { localStorage.setItem("sf-ack", "1"); } catch (e) {} });
       const pe = []; page.on('pageerror', e => pe.push(e.message));
       await page.goto(url); await ready(page);
       await search(page, '삼성전자');

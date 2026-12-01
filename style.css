@@ -394,3 +394,40 @@ body.m-int input:focus,body.m-int button:focus-visible,body.m-int a:focus-visibl
 .ex,.cochip,.hc b,.tools button,.sorts button,.lnk,.rm,.clr,.cvmore,.morebtn,.more1,.nxt,.tipact,.dpf button,.fch button{font-weight:500!important}
 .status strong{font-weight:700}.limits li b{font-weight:600}
 .whyq,.warnq{z-index:1}
+
+/* ===== 12/1 화면 정리: 첫 접속 안내·의견 창(대화상자), 위쪽 갱신 줄, 아래 「참고 정보」, 달력 3열 ===== */
+.sr{position:absolute!important;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+dialog.dlg{border:0;border-radius:18px;padding:24px 26px;max-width:min(760px,calc(100vw - 32px));width:100%;max-height:calc(100vh - 48px);overflow:auto;box-shadow:0 20px 60px rgba(16,24,40,.28);color:var(--ink);font-family:var(--f-body);box-sizing:border-box}
+dialog.dlg::backdrop{background:rgba(16,24,40,.45)}
+dialog.dlg[open]{animation:dlgin .18s ease-out}@keyframes dlgin{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+.intro{max-width:min(680px,calc(100vw - 32px))!important}
+.intro h2{margin:0 0 10px;font-size:20px}
+.intro .disc{margin:0 0 12px;padding:12px 14px;border-radius:12px;background:var(--warn-soft);border:1px solid var(--warn-line);color:#4a3410;font-size:14px;line-height:1.65}
+.intro ul{margin:0 0 14px;padding-left:18px;display:flex;flex-direction:column;gap:6px;font-size:13.5px;color:#344054;line-height:1.6}
+.introck{flex-direction:row!important;align-items:center;gap:8px!important;font-size:14.5px!important;font-weight:700!important;color:var(--ink)!important;cursor:pointer}
+.introck input{width:18px;height:18px;margin:0;accent-color:#cf4415}
+.introact{display:flex;justify-content:flex-end;margin-top:14px}.introact .go:disabled{background:#d0d5dd!important;color:#fff;cursor:not-allowed}
+.vox.dlg .voxhd{align-items:flex-start}.vox.dlg .voxhd h2{font-size:19px}
+.dlgx{flex:none;width:34px;height:34px;border-radius:50%;background:var(--soft);color:var(--muted);font-size:20px;line-height:1;padding:0}.dlgx:hover{background:#e4e7ec;color:var(--ink)}
+.vox.dlg>p.sub{margin:6px 0 0}.vox.dlg .voxtag{display:none}
+.voxfab{display:inline-flex!important}
+/* 위쪽 갱신 줄 */
+.updsec .upd{padding:8px 14px}.updsec #upd-log summary{margin-top:2px}
+/* 아래 참고 정보 */
+.info{border-top:2px solid var(--line);padding-top:22px;margin-top:24px;display:flex;flex-direction:column;gap:12px}
+.info h2{font-size:16px;margin:0}
+.infosum{margin:0;font-size:14px;color:#344054}.infosum b{color:var(--ink)}
+.infotabs{display:flex;flex-wrap:wrap;gap:8px}
+.infob{background:#fff;border:1px solid #d0d5dd;color:#344054;font-weight:500;font-size:13.5px;padding:7px 14px;border-radius:999px}
+.infob:hover{border-color:#98a2b3;background:var(--soft)}
+.infob[aria-expanded="true"]{background:var(--ink);border-color:var(--ink);color:#fff}
+.infop{border:1px solid var(--line);border-radius:14px;padding:14px 16px;background:#fff}
+.infop .stats{margin-top:0}
+#p-how .howto{margin:0;border:0;padding:0;background:transparent}#p-how .howto>summary{display:none}
+.devh{margin:0 0 8px}
+/* 달력: 한 줄에 3개월, 칸·여백 비율 축소 */
+@media (min-width:1100px){.cal{grid-template-columns:repeat(3,minmax(0,1fr))!important;gap:10px}}
+.calm{padding:8px 9px;border-radius:12px}.calm h3{font-size:13.5px;margin:0 0 6px}
+.calg{gap:2px}.calg .wd{font-size:11px;padding:1px 0}
+.calg .dc{min-height:56px;padding:2px 3px;border-radius:5px}
+.calg .bar{height:13px;line-height:13px}
