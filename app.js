@@ -199,7 +199,7 @@ function evaluate(q){if(MODE==='int')return intEval(q);
   const label=co?co.official:(q.co||'(회사 없음)');
   const base={q,co,label,hl,hk,emp:p.emp,notes:p.notes,key:JSON.stringify([label,hk,p.emp])};
   const req=(why,tl)=>({...base,type:'req',why,title:`${label} · ${hl} ${tl||p.emp}`});
-  if(!co){const w=(C.watch||[]).find(x=>x.official.some(o=>keyize(o)===keyize(q.co)));if(w)return req(`관찰 중인 회사입니다. 과거 발표 기록이 ${w.pairs.length}회뿐이라 아직 예측하지 않습니다. 기록이 3회 모이면 자동으로 예측 대상에 추가됩니다.`)}
+  if(!co){const w=(C.watch||[]).find(x=>[...x.official,...(x.aliases||[])].some(o=>keyize(o)===keyize(q.co)));if(w)return req(`관찰 중인 회사입니다. 과거 발표 기록이 ${w.pairs.length}회뿐이라 아직 예측하지 않습니다. 기록이 3회 모이면 자동으로 예측 대상에 추가됩니다.`)}
   if(!co){const sgs=suggest(q.co).filter(x=>keyize(x)!==keyize(q.co));if(sgs.length)return {...base,type:'fix',sgs}}
   if(!co)return req('데이터에 없는 회사입니다. 사명을 정확히 모르시면 「회사 목록에서 찾기」로 확인해 보시고, 목록에 없으면 요청을 보내 주세요.');
   {const T=trackOf(co,q.post);if(T&&T.mode==='ignore')return req(`이 회사의 「${T.label||T.id}」 공고는 정기 공채와 다른 계열이라 예측 대상이 아닙니다${T.note?' ('+T.note+')':''}. 정기 공채 예측은 공고 이름 없이 회사명만으로 검색해 보세요.`,T.label||T.id);
