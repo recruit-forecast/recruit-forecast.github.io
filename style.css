@@ -19,9 +19,9 @@ h2{font-size:17px;font-weight:700;margin:0}
 #upd-date{font-size:17px}.updsum{color:var(--muted);font-size:13.5px}
 #upd-log summary{cursor:pointer;color:var(--info);font-weight:700;font-size:13.5px;margin-top:4px}
 #upd-list{display:flex;flex-direction:column;gap:10px;margin-top:8px}
-#upd-list h4{margin:0 0 3px;font-size:14px}#upd-list ul{margin:0;padding-left:18px;font-size:13.5px;display:flex;flex-direction:column;gap:2px}
+#upd-list h3{margin:0 0 3px;font-size:14px}#upd-list ul{margin:0;padding-left:18px;font-size:13.5px;display:flex;flex-direction:column;gap:2px}
 .nsec{display:flex;flex-direction:column;gap:6px}
-.devlog{border-top:1px dashed var(--line);padding-top:8px}.devlog summary{cursor:pointer;font-size:13px;font-weight:700;color:var(--muted)}.devlog summary small{font-weight:400;margin-left:6px}.devlog[open] summary{margin-bottom:6px}.vers{display:flex;flex-wrap:wrap;gap:6px}.verb{font-family:var(--f-num);font-size:12.5px;font-weight:700;padding:3px 10px;border-radius:999px;border:1px solid var(--line);background:var(--soft);color:var(--ink)}.verb[aria-expanded="true"]{background:var(--ink);color:#fff;border-color:var(--ink)}#verpanel{margin-top:8px;font-size:13.5px}#verpanel ul{margin:4px 0 0;padding-left:18px}.verh{color:var(--muted);font-size:12.5px}.verh b{color:var(--ink)}.nsec h4 small{font-weight:400;color:var(--muted);font-size:12.5px;margin-left:6px}
+.devlog{border-top:1px dashed var(--line);padding-top:8px}.devlog summary{cursor:pointer;font-size:13px;font-weight:700;color:var(--muted)}.devlog summary small{font-weight:400;margin-left:6px}.devlog[open] summary{margin-bottom:6px}.vers{display:flex;flex-wrap:wrap;gap:6px}.verb{font-family:var(--f-num);font-size:12.5px;font-weight:700;padding:3px 10px;border-radius:999px;border:1px solid var(--line);background:var(--soft);color:var(--ink)}.verb[aria-expanded="true"]{background:var(--ink);color:#fff;border-color:var(--ink)}#verpanel{margin-top:8px;font-size:13.5px}#verpanel ul{margin:4px 0 0;padding-left:18px}.verh{color:var(--muted);font-size:12.5px}.verh b{color:var(--ink)}.nsec h3 small{font-weight:400;color:var(--muted);font-size:12.5px;margin-left:6px}
 .nrow{display:grid;grid-template-columns:170px 1fr;gap:8px;align-items:start}
 @media (max-width:640px){.nrow{grid-template-columns:1fr}}
 .nlab{font-size:13px;font-weight:700;color:#1d3b8f}.nlab small{display:block;font-weight:400;color:var(--muted);font-size:11.5px}
@@ -380,3 +380,17 @@ input:focus,button:focus-visible,a:focus-visible,summary:focus-visible,select:fo
 body.m-apt input:focus,body.m-apt button:focus-visible,body.m-apt a:focus-visible,body.m-apt summary:focus-visible{outline-color:#6d4ae0!important}
 body.m-int input:focus,body.m-int button:focus-visible,body.m-int a:focus-visible,body.m-int summary:focus-visible{outline-color:#0b7a6b!important}
 .grip{color:#7d8596}
+
+/* ===== 12/1 접근성 점검 2차: 누르는 곳 24×24 이상(WCAG 2.5.8), 12px 미만 글자 없애기, 굵은 글씨 줄이기 ===== */
+/* 06: 보이는 크기는 그대로 두고 누르는 영역만 넓힘(모바일은 위 700px 규칙이 더 넓게 덮음) */
+.whyq,.warnq,.more1,td.ctl button,.cctl button,td.ctl .repi{position:relative}
+@media (min-width:701px){.whyq::after,.warnq::after,.more1::after,td.ctl button::after{content:'';position:absolute;inset:-4px}.more1::after{inset:-5px -2px}.whyq::after,.warnq::after{inset:-5px}}
+#howto>summary,#upd-log summary,.devlog summary,#clr-rows,.cvmore{min-height:24px;box-sizing:border-box;padding-block:2px}
+/* 07: 안내·배지 글자 12px 이상 */
+#f label small,#dl-hint,#post-hint{font-size:12px!important}
+.hc .tdb,.hc .tmb,.hc .inb,.tdyb,.tmrb,.demo,.newb,.atd,.acin,.more1,td.apt .lv,.capt .lv,.stg,.mintl{font-size:12px!important}
+.more1{height:auto!important;line-height:16px!important}
+/* 08: 굵기는 제목·핵심 숫자에만. 보조 버튼·칩·안내 굵기를 한 단계 낮춤 */
+.ex,.cochip,.hc b,.tools button,.sorts button,.lnk,.rm,.clr,.cvmore,.morebtn,.more1,.nxt,.tipact,.dpf button,.fch button{font-weight:500!important}
+.status strong{font-weight:700}.limits li b{font-weight:600}
+.whyq,.warnq{z-index:1}
