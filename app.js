@@ -545,7 +545,7 @@ buildList();
  const tdHTML=`<div class="nsec tdsec"><h3>${TD.HL} <small>공고 시작·마감·발표가 실제로 일어난 날 기준 · 발표는 매 영업일 20시 갱신 후 반영</small></h3>${tdRow(TD.RL+' 시작된 공고',TD.st,'')}${tdRow(TD.RL+' 마감',TD.dl,'')}${tdRow(TD.RL+' 발표 완료',TD.an,'')}${TD.up.length?tdRow('곧 열릴 공고',{a:TD.up},'마감일이 확인되면 바로 예측'):''}</div>`;
  $('upd-list').innerHTML=tdHTML+`<div class="nsec"><h3>회사 소식 <small>${WKL} ${(()=>{const F=md(FIRST<'9999'?FIRST:(N.week||C.asof)),L2=md(LAST||N.week||C.asof);return F===L2?F:F+'~'+L2})()} 갱신분${MULTI?` · <b class="newtxt">NEW</b> = ${md(LAST)}에 새로 추가된 ${nNew}건`:''} · 관심 회사가 없으면 검색 후 요청해 주세요</small></h3>${coHTML||'<div class="nnone">'+WKL+' 회사 관련 변경 없음</div>'}</div>`
   +((N.other||[]).length?`<div class="nsec"><h3>기타 변경</h3><ul>${N.other.map(i=>`<li>${esc(i)}</li>`).join('')}</ul></div>`:'')
-  ;$('devbox').innerHTML=((C.devlog||[]).length?`<div class="nsec devlog"><p class="devh"><small>최신 ${esc(DEVS()[0].v)} 버전 · 버전을 누르면 그 주의 수정 내역이 펼쳐집니다</small></p><div class="vers">${DEVS().map(e=>`<button type="button" class="verb" data-v="${esc(e.v)}" aria-expanded="false">${esc(e.v)}</button>`).join('')}</div><div id="verpanel" hidden></div></div>`:'')}
+  ;if($('devbox'))$('devbox').innerHTML=((C.devlog||[]).length?`<div class="nsec devlog"><p class="devh"><small>최신 ${esc(DEVS()[0].v)} 버전 · 버전을 누르면 그 주의 수정 내역이 펼쳐집니다</small></p><div class="vers">${DEVS().map(e=>`<button type="button" class="verb" data-v="${esc(e.v)}" aria-expanded="false">${esc(e.v)}</button>`).join('')}</div><div id="verpanel" hidden></div></div>`:'')}
  document.querySelectorAll('.verb').forEach(bt=>bt.onclick=()=>{const e=C.devlog.find(x=>x.v===bt.dataset.v),pn=$('verpanel'),on=bt.getAttribute('aria-expanded')==='true';document.querySelectorAll('.verb').forEach(x=>x.setAttribute('aria-expanded','false'));if(on){pn.hidden=true;return}bt.setAttribute('aria-expanded','true');const mo=pd(e.wk),su=iso(mo.getTime()+6*DAY),d=new Date(mo.getTime());d.setUTCDate(d.getUTCDate()+3);const y=d.getUTCFullYear(),w=Math.ceil(((d-Date.UTC(y,0,1))/DAY+1)/7);pn.innerHTML=`<div class="verh"><b>${esc(e.v)}</b> · ${y}년 ${w}주차 (${md(e.wk)}~${md(su)})</div><ul>${e.items.map(i=>`<li>${esc(i)}</li>`).join('')}</ul>`;pn.hidden=false});
 
 function scroller(w,sel){const k=w.querySelector(sel),up=()=>{w.classList.toggle('l',k.scrollLeft>4);w.classList.toggle('r',k.scrollLeft+k.clientWidth<k.scrollWidth-4)};
@@ -679,7 +679,7 @@ document.querySelectorAll('[data-clr]').forEach(b=>b.onclick=e=>{e.preventDefaul
   const f=document.getElementById('f');
   f.classList.add('more');
   const v=document.getElementById('vox');
-  document.getElementById('vox-x').onclick=()=>v.close();
+  const vx=document.getElementById('vox-x');if(vx)vx.onclick=()=>v.close();
   let downOut=false;v.addEventListener('pointerdown',e=>{downOut=e.target===v});
   v.addEventListener('click',e=>{if(downOut&&e.target===v)v.close();downOut=false}); // 바깥에서 눌렀다 바깥에서 뗄 때만 닫힘
   document.querySelectorAll('a[href="#vox"]').forEach(a=>a.addEventListener('click',e=>{e.preventDefault();openVox();setTimeout(()=>{const m=document.getElementById('vox-m');if(m)m.focus()},50)}));
