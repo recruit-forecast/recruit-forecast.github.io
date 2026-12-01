@@ -338,3 +338,27 @@ button.send:disabled{opacity:.6;cursor:default}
 .reqst{margin-left:8px;font-size:12.5px;color:#15803d;font-weight:600}
 /* 표의 회사 칸은 폭이 고정이라 「발표 알리기」는 이름 아래 줄에 */
 td.co .repb{display:block;width:max-content;margin:3px 0 2px}
+
+/* ===== 12/1: 발표 알리기 아이콘(조작 칸), 탭 이름표, 로고 ===== */
+td.ctl .repi{display:inline-grid;place-items:center;width:26px;height:26px;margin:0 0 0 1px;padding:0;border-radius:7px;border:1px dashed #8fa9ef;background:#f3f6ff;color:#2f6bff;line-height:1}
+td.ctl .repi:hover{background:#e6edff;color:#1d4ed8}
+td.ctl .repi.done{border-style:solid;border-color:#bfe3cb;background:#effaf2;color:#16a34a}
+.replg{display:flex;align-items:center;gap:6px;margin:6px 0 0;font-size:12.5px;color:var(--muted)}
+.replg .repi{display:inline-grid;place-items:center;width:22px;height:22px;padding:0;border-radius:6px;border:1px dashed #8fa9ef;background:#f3f6ff;color:#2f6bff;cursor:default}
+.replg .repi svg{width:13px;height:13px}
+#tblbox tbody tr{height:57px!important}
+/* 탭: 고른 탭만 아래 상자와 이어지고, 나머지는 상자 윗 테두리 위에 꽂힌 이름표 */
+:root{--pbd:#ffc2ab}body.m-apt{--pbd:#cdbffd}body.m-int{--pbd:#9bdccf}
+.modes button[data-mode="doc"]{--tf:#fff7f3;--tb:#ffd2c2;--tt:#b5532d}
+.modes button[data-mode="apt"]{--tf:#f8f5ff;--tb:#ddd3fd;--tt:#6a50d8}
+.modes button[data-mode="int"]{--tf:#f2fbf9;--tb:#b9e5db;--tt:#0b7a6b}
+.modes button:not([aria-selected="true"]){background:var(--tf);border:1.5px solid var(--tb);border-bottom:1.5px solid var(--pbd);color:var(--tt);border-radius:12px 12px 0 0;box-shadow:none}
+.modes button:not([aria-selected="true"]):hover{background:#fff;border-color:var(--tt);border-bottom-color:var(--pbd);color:var(--tt)}
+.modes button[aria-selected="true"]{position:relative;z-index:2}
+.brandrow{display:flex;align-items:center;gap:12px;margin-bottom:4px}.brandrow h1{margin:0!important}
+.brandrow .logo{flex:none;width:40px;height:40px}
+@media (max-width:700px){.brandrow{gap:9px}.brandrow .logo{width:32px;height:32px}}
+/* 모든 행 같은 높이: 접힌 행에서는 인적성 결과일을 검사 이름 줄에 이어 붙임(넘치면 …), 펼치면 줄 바꿈 */
+tr:not(.open) td.apt .sch .l2 .resd,tr:not(.open) td.intv .sch .l2 .resd{display:inline;margin:0 0 0 4px}
+.cctl .repi{display:inline-grid;place-items:center;padding:4px 8px;border-radius:7px;border:1px dashed #8fa9ef;background:#f3f6ff;color:#2f6bff;line-height:1}
+.cctl .repi.done{border-style:solid;border-color:#bfe3cb;background:#effaf2;color:#16a34a}
