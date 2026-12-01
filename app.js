@@ -680,7 +680,8 @@ document.querySelectorAll('[data-clr]').forEach(b=>b.onclick=e=>{e.preventDefaul
   f.classList.add('more');
   const v=document.getElementById('vox');
   document.getElementById('vox-x').onclick=()=>v.close();
-  v.addEventListener('click',e=>{if(e.target===v)v.close()}); // 바깥(어두운 곳) 누르면 닫힘
+  let downOut=false;v.addEventListener('pointerdown',e=>{downOut=e.target===v});
+  v.addEventListener('click',e=>{if(downOut&&e.target===v)v.close();downOut=false}); // 바깥에서 눌렀다 바깥에서 뗄 때만 닫힘
   document.querySelectorAll('a[href="#vox"]').forEach(a=>a.addEventListener('click',e=>{e.preventDefault();openVox();setTimeout(()=>{const m=document.getElementById('vox-m');if(m)m.focus()},50)}));
 })();
 (function(){
@@ -697,7 +698,7 @@ document.addEventListener('click',e=>{const b=e.target.closest('.more1');if(!b)r
 (function(){if(typeof USEV1==='undefined'||!USEV1)return;const b=document.createElement('div');b.setAttribute('role','note');b.style.cssText='position:sticky;top:0;z-index:50;background:#fff7e6;border-bottom:1px solid #f5c26b;color:#7a4a00;font-size:13px;padding:6px 16px;text-align:center';b.textContent='관리자 보기: 이전 모델(v1)로 계산한 예측입니다. 「예측 방법」 설명은 현재 모델(v2) 기준입니다.';document.body.prepend(b)})();
 addEventListener('keydown',e=>{if(e.altKey&&e.shiftKey&&(e.key==='V'||e.key==='v'||e.code==='KeyV')){try{const v=localStorage.getItem('sf-model')==='v1';if(v)localStorage.removeItem('sf-model');else localStorage.setItem('sf-model','v1')}catch(_){}location.reload()}});
 (function(){let W=null,x0=0,s0=0,mv=false;
-document.addEventListener('pointerdown',e=>{if(e.pointerType!=='mouse'||e.button!==0)return;const w=e.target.closest&&e.target.closest('.tblwrap.scx');if(!w||e.target.closest('button,a,input,select,textarea,label'))return;W=w;x0=e.clientX;s0=w.scrollLeft;mv=false;e.preventDefault()});document.addEventListener('dragstart',e=>{if(W)e.preventDefault()},true);
+document.addEventListener('pointerdown',e=>{if(e.pointerType!=='mouse'||e.button!==0)return;const w=e.target.closest&&e.target.closest('.tblwrap.scx,.cal');if(!w||e.target.closest('button,a,input,select,textarea,label'))return;W=w;x0=e.clientX;s0=w.scrollLeft;mv=false;e.preventDefault()});document.addEventListener('dragstart',e=>{if(W)e.preventDefault()},true);
 document.addEventListener('pointermove',e=>{if(!W)return;const dx=e.clientX-x0;if(!mv&&Math.abs(dx)>4){mv=true;W.classList.add('drg')}if(mv){W.scrollLeft=s0-dx;e.preventDefault()}});
 const end=()=>{if(!W)return;W.classList.remove('drg');if(mv){const c=ev=>{ev.stopPropagation();ev.preventDefault();removeEventListener('click',c,true)};addEventListener('click',c,true);setTimeout(()=>removeEventListener('click',c,true),0)}W=null};
 document.addEventListener('pointerup',end);document.addEventListener('pointercancel',end)})();
@@ -706,7 +707,7 @@ if(IMPORTED){const t=document.createElement('div');t.className='imptoast';t.setA
 // 첫 접속 안내: 확인 전에는 닫을 수 없고, 확인하면 이 브라우저에서는 다시 뜨지 않음. 「이용 안내」로 다시 볼 수 있음.
 (function(){const d=document.getElementById('intro');if(!d||!d.showModal)return;const ok=document.getElementById('intro-ok'),go=document.getElementById('intro-go');
   let acked=false;try{acked=localStorage.getItem('sf-ack')==='1'}catch(e){}
-  const show=re=>{ok.checked=re;go.disabled=!re;go.textContent=re?'닫기':'확인';d.showModal();(re?go:ok).focus()};
+  const show=re=>{ok.checked=re;go.disabled=!re;go.textContent=re?'닫기':'확인';ok.closest('label').hidden=re;d.showModal();(re?go:ok).focus()};
   ok.onchange=()=>{go.disabled=!ok.checked};
   go.onclick=()=>{if(!ok.checked)return;acked=true;try{localStorage.setItem('sf-ack','1')}catch(e){}d.close()};
   d.addEventListener('cancel',e=>{if(!acked)e.preventDefault()});
@@ -717,3 +718,5 @@ if(IMPORTED){const t=document.createElement('div');t.className='imptoast';t.setA
 (function(){const bs=[...document.querySelectorAll('.infob[data-p]')];bs.forEach(b=>b.onclick=()=>{const o=b.getAttribute('aria-expanded')!=='true';
   bs.forEach(x=>{x.setAttribute('aria-expanded','false');document.getElementById('p-'+x.dataset.p).hidden=true});
   if(o){b.setAttribute('aria-expanded','true');document.getElementById('p-'+b.dataset.p).hidden=false;if(b.dataset.p==='how'){const h=document.getElementById('howto');if(h)h.open=true}}})})();
+
+(function(){const box=document.getElementById('calbox');if(!box)return;new MutationObserver(()=>{const c=box.querySelector('.cal');if(!c)return;const ms=[...c.querySelectorAll('.calm')];const now=new Date(Date.now()+9*36e5),lab=now.getUTCFullYear()+'년 '+(now.getUTCMonth()+1)+'월';let i=ms.findIndex(m=>(m.querySelector('h3')||{}).textContent===lab);if(i<0)i=ms.length-1;const per=innerWidth>700?3:1,first=Math.max(0,i-per+1);requestAnimationFrame(()=>{c.scrollLeft=ms[first]?ms[first].offsetLeft-ms[0].offsetLeft:0})}).observe(box,{childList:true})})();
