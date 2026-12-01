@@ -436,7 +436,7 @@ $('cal-btn').onclick=()=>{CAL=!CAL;if(!CAL)$('cal-note').hidden=true;try{localSt
 $('cal-btn').setAttribute('aria-pressed',String(CAL));$('cal-lab').textContent=CAL?'달력 닫기':'달력으로 보기';
 
 function twoStep(btn,label,act){let armed=false,t;btn.onclick=()=>{if(!armed){armed=true;btn.textContent='한 번 더 누르면 모두 지워집니다';t=setTimeout(()=>{armed=false;btn.textContent=label},3000);return}clearTimeout(t);armed=false;btn.textContent=label;act()}}
-twoStep($('clr-rows'),'결과 전체 지우기',()=>{rows=rows.filter(r=>isFav(r.label));save();render();renderHot()});
+twoStep($('clr-rows'),'목록 전체 지우기',()=>{rows=rows.filter(r=>isFav(r.label));save();render();renderHot()});
 twoStep($('clr-reqs'),'요청 목록 전체 지우기',()=>{reqs=[];save();render()});
 $('sort-dl').onclick=()=>{setSort(SORT==='dl'?null:'dl');applySort();save();render()};
 $('sort-date').onclick=()=>{setSort(SORT==='date'?null:'date');applySort();save();render()};
