@@ -2,15 +2,22 @@ name: validate
 
 # Required check on every PR into main (branch protection). Label `edits-existing` turns changes to
 # existing records from errors into a reviewed list; format errors still block.
+# A PR that edits existing records is opened as a draft, labelled, then marked ready: drafts are not
+# checked, so no run fails just because the label was not there yet (each failure mails the owner).
 on:
   pull_request:
-    types: [opened, synchronize, reopened, labeled, unlabeled]
+    types: [opened, synchronize, reopened, labeled, unlabeled, ready_for_review]
 
 permissions:
   contents: read
 
+concurrency:
+  group: validate-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
+
 jobs:
   validate:
+    if: ${{ !github.event.pull_request.draft }}
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
