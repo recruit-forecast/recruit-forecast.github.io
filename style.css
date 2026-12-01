@@ -460,3 +460,5 @@ dialog.dlg select,dialog.dlg input,dialog.dlg textarea{color-scheme:light;backgr
 .infop{margin-top:4px;font-size:13.5px;color:#344054}
 /* 표 열 너비: 주차 칸끼리, 순위 칸끼리 같은 너비(남는 폭은 일정 칸이 가짐) */
 #tblbox th.wkx{width:104px}#tblbox th.rkc{width:132px}
+/* 면접 탭 제목 형광펜(서류 주황·인적성 보라처럼 탭 색) */
+body.m-int h1 em{background:linear-gradient(transparent 58%,#c3ebe2 58%)}
