@@ -510,7 +510,7 @@ function buildList(){
     const n=M.history(c.key).length,ni=M.history(c.key+'#인턴').length;
     items.push({o,c,cat:catOf(c.key,c,o),st,n,ni,grp:c.groupNote&&o!==c.name?c.groupNote:'',
       tip:st==='pred'?(MODE==='apt'&&!n?`이번 인적성 종료일 ${md(r.dl)} 등록됨 · 이 회사 인적성 기록이 없어 다른 회사 패턴으로만 추정(신뢰도 매우 낮음)`:`이번 ${LB().dls} ${md(r.dl)} 등록됨`):st==='done'?(r.type==='na'?r.na:`이번 반기 ${md(r.actual)} 발표 완료`):(st==='wait'?(MODE==='apt'?'공고 있음 · 인적성 날짜 확인 안 됨 (날짜를 직접 넣으면 예측)':'공고 예정 · 마감일 확인 안 됨 (날짜를 직접 넣으면 예측)'):`공고 확인 안 됨 (공고 확인 기준일 ${md(C.asof)}) · 날짜를 직접 넣으면 예측`),
-      g:grpOf(c.key,o,c),s:(o+' '+(c.official.length>1?c.aliases.filter(a=>(c.official.find(x=>norm(x).includes(norm(a)))||c.official[0])===o):c.aliases).join(' ')+' '+grpOf(c.key,o,c)+' '+(o in CW?CW[o]:Array.isArray(c.kw)?c.kw.join(' '):catOf(c.key,c,o).split('·').join(' '))).toLowerCase().replace(/\s+/g,''),t:(TG[o]?TG[o].split(' '):Array.isArray(c.tags)?c.tags.map(String):[]).filter(Boolean)})}));
+      g:grpOf(c.key,o,c)||(c.foreign?'외국계':''),s:(o+' '+(c.official.length>1?c.aliases.filter(a=>(c.official.find(x=>norm(x).includes(norm(a)))||c.official[0])===o):c.aliases).join(' ')+' '+grpOf(c.key,o,c)+' '+(o in CW?CW[o]:Array.isArray(c.kw)?c.kw.join(' '):catOf(c.key,c,o).split('·').join(' '))).toLowerCase().replace(/\s+/g,''),t:(TG[o]?TG[o].split(' '):Array.isArray(c.tags)?c.tags.map(String):[]).filter(Boolean)})}));
   {const gc={};items.forEach(x=>{if(x.g)gc[x.g]=(gc[x.g]||0)+1});items.forEach(x=>{if(!x.g||gc[x.g]<2)x.g='그 외'})}
   $('cocount').textContent=items.length+'개 사명';
   const draw=()=>{const f=$('co-filter').value.toLowerCase().replace(/\s+/g,''),fk=keyize(f);
