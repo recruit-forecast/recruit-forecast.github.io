@@ -1,3 +1,5 @@
+// 의견·제보 창(대화상자): 떠 있는 버튼·「알려 주기」·안내 링크가 모두 이걸로 엽니다.
+function openVox(){const v=document.getElementById('vox');if(v&&!v.open)v.showModal()}
 // 옛 주소(Claude Artifact)에서 옮겨 온 브라우저 저장 내역: 이동 안내 페이지의 「내 목록 옮기기」가 #import=…로 넘김.
 // 목록·즐겨찾기는 지금 것과 합치고(중복 제거), 보기 설정은 비어 있을 때만 채움. 받은 뒤 주소에서 바로 지움.
 const IMPORTED=(()=>{try{const m=location.hash.match(/^#import=([A-Za-z0-9_-]+)$/);if(!m)return 0;history.replaceState(null,'',location.pathname+location.search);
@@ -337,7 +339,7 @@ function render(){
     const weeks=[...new Set(rows.filter(r=>r.type==='pred').flatMap(r=>Object.entries(r.weeks).filter(([,p])=>p>=0.01).map(([w])=>w)))].sort();
     const t=pd(TODAY),nowW=iso(t.getTime()-((t.getUTCDay()+6)%7)*DAY);if(weeks.length&&!weeks.includes(nowW)&&nowW<weeks[weeks.length-1]){weeks.push(nowW);weeks.sort()}const wc=Math.max(weeks.length,1);
     let h=`<table><thead><tr><th rowspan="2" aria-label="순서"></th><th rowspan="2" style="width:1%">회사</th><th rowspan="2" style="width:1%;white-space:nowrap">${LB().dls}</th><th class="grp" colspan="${wc}">주차별 확률 (월~금)<br><small>그 주 모든 날짜 확률의 합이라, 가장 유력한 날과 다른 주일 수 있습니다</small></th><th class="grp" colspan="${RK}">가장 유력한 날</th>${MODE!=='doc'?'':`<th class="grp2" rowspan="2">${MRG?'인적성·면접 일정':'인적성 일정'}<br><small>확률 예측 아님 · 확정/지원자 확인/관행 구분</small></th>`}${MRG?'':'<th class="grp3" rowspan="2">면접 일정<br><small>공고로 확인된 일정만'+(MODE==='int'?'':' · 결과 발표 예측 미지원')+'</small></th>'}<th rowspan="2" aria-label="삭제"></th></tr><tr>`+
-      (weeks.length?weeks.map(w=>`<th class="${w===nowW?'now':''}${LVL?' wkc':''}">${LVL?wl(w).replace('~','<br>~'):wl(w)}${w===nowW?'<br><small>이번 주</small>':''}</th>`).join(''):'<th>—</th>')+['1순위','2순위','3순위'].slice(0,RK).map(x=>'<th>'+x+'</th>').join('')+'</tr></thead><tbody>';
+      (weeks.length?weeks.map(w=>`<th class="wkx${w===nowW?' now':''}${LVL?' wkc':''}">${LVL?wl(w).replace('~','<br>~'):wl(w)}${w===nowW?'<br><small>이번 주</small>':''}</th>`).join(''):'<th>—</th>')+['1순위','2순위','3순위'].slice(0,RK).map(x=>'<th class="rkc">'+x+'</th>').join('')+'</tr></thead><tbody>';
     rows.forEach((r,i)=>{
       h+=`<tr draggable="true" data-i="${i}"><td class="ctl"><div class="mv"><span class="grip" title="끌어서 순서 변경" aria-hidden="true">⋮⋮</span><button type="button" data-up="${i}" aria-label="위로" ${i===0?'disabled':''}>▲</button><button type="button" data-dn="${i}" aria-label="아래로" ${i===rows.length-1?'disabled':''}>▼</button><button type="button" class="star" data-fav="${esc(r.label)}" aria-pressed="${isFav(r.label)}" aria-label="${esc(r.label)} 즐겨찾기" title="즐겨찾기">${isFav(r.label)?'★':'☆'}</button>${REPB(r,i,1)}</div></td><td class="co">${esc(r.label)}<button type="button" class="whyq" data-why="${i}" aria-label="${esc(r.label)} 예측 이유">?</button>${r.warn&&r.warn.length?`<button type="button" class="warnq${r.warn.some(x=>/매우 낮음/.test(x))?' hi':''}" data-why="${i}" data-warn="1" aria-label="${esc(r.label)} 주의사항"><span>!</span></button>`:''}${r.stage&&MODE!=='apt'?` <span class="stg">${esc(r.stage)} 결과</span>`:''}${(()=>{const x=dday(r);return x?`<span class="ddl" title="${x.t}"><span class="dday" style="margin-left:0">${x.b}</span><span class="ddt"> ${x.t}</span></span>`:''})()}<small>${esc(r.sub)}</small>${r.ptitle?`<small class="ptl" title="${esc(r.ptitle)}">${esc(r.ptitle)}</small>`:r.pph?`<small class="ptl ph">${esc(r.pph)}</small>`:''}</td><td class="dlc">${r.dl?mdw(r.dl):'—'}${MODE==='apt'&&testName(r)?`<span class="stn">${esc(testName(r))}</span>`:''}</td>`;
       let base;
@@ -405,7 +407,7 @@ TIP.addEventListener('click',e=>{const a=e.target.closest('.tipact');if(!a)retur
   const t=$('vox-t'),co=$('vox-co'),m=$('vox-m');t.value='일정 제보';co.value=r.label;
   m.value=a.dataset.rep==='res'?`${r.label} ${r.hl} ${ev}가 발표되었습니다. 발표일: `:a.dataset.rep==='int'?`${r.label} ${r.hl} 면접 결과가 발표되었습니다. 전형(예: 1차·2차·최종): · 직무: · 발표일: `:`${r.label} ${r.hl} 인적성(전형) 일정: `;
   ['vox-t','vox-co','vox-m'].forEach(id=>{$(id).dispatchEvent(new Event('input'));$(id).dispatchEvent(new Event('change'))});
-  hideWhy();$('vox').scrollIntoView({behavior:'smooth',block:'start'});setTimeout(()=>{m.focus({preventScroll:true});m.setSelectionRange(m.value.length,m.value.length)},500)});
+  hideWhy();openVox();setTimeout(()=>{m.focus();m.setSelectionRange(m.value.length,m.value.length)},50)});
 document.addEventListener('mouseover',e=>{const b=e.target.closest&&e.target.closest('.whyq,.warnq');if(b&&b!==tipFor)showWhy(b)});
 document.addEventListener('mouseout',e=>{const b=e.target.closest&&e.target.closest('.whyq,.warnq');if(b&&!b.contains(e.relatedTarget)&&!TIP.contains(e.relatedTarget)&&(!tipTouch||Date.now()-tipAt>600))hideWhy()});
 TIP.addEventListener('mouseleave',e=>{if(!(tipFor&&tipFor.contains(e.relatedTarget))&&!tipTouch)hideWhy()});
@@ -414,7 +416,7 @@ document.addEventListener('focusout',e=>{if(e.target.classList&&(e.target.classL
 document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('.whyq,.warnq');if(b){e.preventDefault();if(tipFor===b&&!TIP.hidden){if(Date.now()-tipAt>400)hideWhy()}else showWhy(b);return}if(!TIP.hidden&&!TIP.contains(e.target))hideWhy()});
 window.addEventListener('scroll',()=>{if(!TIP.hidden)hideWhy()},{passive:true});
 
-function placeNow(){const w=$('tblbox').querySelector('.tblwrap');if(!w)return;w.querySelectorAll('.nowbox').forEach(x=>x.remove());const th=w.querySelector('th.now'),tb=w.querySelector('table');if(!th||!tb)return;const d=document.createElement('div');d.className='nowbox';d.style.left=(tb.offsetLeft+th.offsetLeft)+'px';d.style.top=(tb.offsetTop+th.offsetTop)+'px';d.style.width=th.offsetWidth+'px';d.style.height=(tb.offsetHeight-th.offsetTop)+'px';w.appendChild(d);if(window.ResizeObserver&&!tb._ro){tb._ro=new ResizeObserver(()=>{const b=w.querySelector('.nowbox'),h=w.querySelector('th.now');if(b&&h){b.style.left=(tb.offsetLeft+h.offsetLeft)+'px';b.style.top=(tb.offsetTop+h.offsetTop)+'px';b.style.width=h.offsetWidth+'px';b.style.height=(tb.offsetHeight-h.offsetTop)+'px'}});tb._ro.observe(tb)}}
+function placeNow(){const w=$('tblbox').querySelector('.tblwrap');if(!w)return;w.querySelectorAll('.nowbox').forEach(x=>x.remove());const th=w.querySelector('th.now'),tb=w.querySelector('table');if(!th||!tb)return;const box=(top,bot)=>{const d=document.createElement('div');d.className='nowbox';d.style.left=(tb.offsetLeft+th.offsetLeft)+'px';d.style.top=(tb.offsetTop+top)+'px';d.style.width=th.offsetWidth+'px';d.style.height=(bot-top)+'px';w.appendChild(d)};const off=el=>{let t=0;for(let e=el;e&&e!==tb;e=e.offsetParent)t+=e.offsetTop;return t};let s=off(th),e=s+th.offsetHeight,open=true;tb.querySelectorAll('tbody tr').forEach(tr=>{const c=tr.querySelector('td.nowc');if(c){const ct=off(c);if(!open){s=ct;open=true}e=ct+c.offsetHeight}else if(open){box(s,e);open=false}});if(open)box(s,e);if(window.ResizeObserver&&!tb._ro){let q=0;tb._ro=new ResizeObserver(()=>{cancelAnimationFrame(q);q=requestAnimationFrame(placeNow)});tb._ro.observe(tb)}}
 window.addEventListener('resize',()=>placeNow());try{document.fonts&&document.fonts.ready.then(()=>placeNow())}catch(e){}
 let CAL=false;try{CAL=localStorage.getItem('sf-cal')==='1'}catch(e){}
 function barsAt(BR,s,wd,d){const on=BR.filter(b=>b.s<=s&&s<=b.e);if(!on.length)return '';const mx=Math.max(...on.map(b=>b.k));let h='';
@@ -485,6 +487,7 @@ let BT;function computeBT(){BT=(()=>{const wk=s=>{const t=pd(s).getTime(),wd=(pd
   MD.pairs.forEach(([c,r,a,b])=>{if(c==='삼성SDI'||a<'2025-01-01'||b>TODAY)return;const p=MODE==='doc'?initPredict(c,a):M.predict(c,a,null);if(!p.days.length)return;
     const tw=Object.entries(p.weeks).reduce((x,y)=>y[1]>x[1]?y:x)[0],top=rankDays(p.days)[0][0];n++;cos.add(c);if(tw===wk(b))hit++;if(top===b)ex++;ae.push(top<b?bdBtw(top,b):bdBtw(b,top))});
   if(!n)return {n:0,cos:0,week:'–',ex:'–',mae:'–',w3:'–',w5:'–'};return {n,cos:cos.size,week:Math.round(100*hit/n),ex:Math.round(100*ex/n),mae:(ae.reduce((a,b)=>a+b,0)/n).toFixed(1),w3:Math.round(100*ae.filter(x=>x<=1).length/n),w5:Math.round(100*ae.filter(x=>x<=2).length/n)}})();
+if($('infosum'))$('infosum').innerHTML=BT.n?`${MODE==='apt'?'인적성':'서류'} 예측 채점(2025년 이후 ${BT.n}회차): 가장 유력한 주 적중 <b>${BT.week}%</b> · 날짜 평균 오차 <b>${BT.mae}영업일</b>`:'';
 $('stats').innerHTML=[['s1',BT.week+'%','가장 유력한 주가 맞은 비율'],['s2',BT.ex+'%','가장 유력한 날이 정확히 맞은 비율'],['s2',BT.mae+'영업일','가장 유력한 날의 평균 오차(주말·공휴일 제외)'],['s3',BT.w3+'%','실제가 ±1영업일 안에 들어온 비율'],['s4',BT.w5+'%','실제가 ±2영업일 안에 들어온 비율']].map(([c,v,l])=>`<div class="stat ${c}"><b>${v}</b><span>${l}</span></div>`).join('');
 {const cv=$('caveat');cv.textContent='';const cl=document.createElement('span');cl.className='cvl';cl.textContent=MODE==='apt'?'인적성 발표일 예측:':'서류 발표일 예측:';const ct=document.createElement('span');ct.textContent=`검색 가능한 모든 회사(${BT.cos}개사)의 2025년 이후 ${BT.n}회차를, 각 회차 기준일(${MODE==='apt'?'인적성 종료일':'서류 마감일'}) 이전에 발표된 기록만으로 예측해 실제와 비교한 결과입니다(미래 정보 미사용). 채점에는 기준일 이후 날짜를 모두 후보로 둔 「최초 예측」(${MODE==='apt'?'기준일과 과거 기록':'마감일과 과거 기록, 마감 전에 공고로 확인된 인적성 날짜'}만 사용)을 쓰므로, 지난 날을 빼고 매일 다시 계산하는 위 결과 표의 예측과 다를 수 있습니다. 새 발표일이 기록될 때마다 자동으로 다시 채점됩니다. 가장 유력한 날이 정확히 맞는 비율은 ${BT.ex}%라 주 단위로 보시길 권합니다.`;cv.append(cl,ct)}if($('lim-week'))$('lim-week').textContent=BT.week+'%'}
 computeBT();
@@ -542,7 +545,7 @@ buildList();
  const tdHTML=`<div class="nsec tdsec"><h3>${TD.HL} <small>공고 시작·마감·발표가 실제로 일어난 날 기준 · 발표는 매 영업일 20시 갱신 후 반영</small></h3>${tdRow(TD.RL+' 시작된 공고',TD.st,'')}${tdRow(TD.RL+' 마감',TD.dl,'')}${tdRow(TD.RL+' 발표 완료',TD.an,'')}${TD.up.length?tdRow('곧 열릴 공고',{a:TD.up},'마감일이 확인되면 바로 예측'):''}</div>`;
  $('upd-list').innerHTML=tdHTML+`<div class="nsec"><h3>회사 소식 <small>${WKL} ${(()=>{const F=md(FIRST<'9999'?FIRST:(N.week||C.asof)),L2=md(LAST||N.week||C.asof);return F===L2?F:F+'~'+L2})()} 갱신분${MULTI?` · <b class="newtxt">NEW</b> = ${md(LAST)}에 새로 추가된 ${nNew}건`:''} · 관심 회사가 없으면 검색 후 요청해 주세요</small></h3>${coHTML||'<div class="nnone">'+WKL+' 회사 관련 변경 없음</div>'}</div>`
   +((N.other||[]).length?`<div class="nsec"><h3>기타 변경</h3><ul>${N.other.map(i=>`<li>${esc(i)}</li>`).join('')}</ul></div>`:'')
-  +((C.devlog||[]).length?`<details class="nsec devlog"><summary>관리자 수정 내역 <small>최신 ${esc(DEVS()[0].v)} 버전 · 버전을 누르면 그 주의 수정 내역이 펼쳐집니다</small></summary><div class="vers">${DEVS().map(e=>`<button type="button" class="verb" data-v="${esc(e.v)}" aria-expanded="false">${esc(e.v)}</button>`).join('')}</div><div id="verpanel" hidden></div></details>`:'')}
+  ;$('devbox').innerHTML=((C.devlog||[]).length?`<div class="nsec devlog"><p class="devh"><small>최신 ${esc(DEVS()[0].v)} 버전 · 버전을 누르면 그 주의 수정 내역이 펼쳐집니다</small></p><div class="vers">${DEVS().map(e=>`<button type="button" class="verb" data-v="${esc(e.v)}" aria-expanded="false">${esc(e.v)}</button>`).join('')}</div><div id="verpanel" hidden></div></div>`:'')}
  document.querySelectorAll('.verb').forEach(bt=>bt.onclick=()=>{const e=C.devlog.find(x=>x.v===bt.dataset.v),pn=$('verpanel'),on=bt.getAttribute('aria-expanded')==='true';document.querySelectorAll('.verb').forEach(x=>x.setAttribute('aria-expanded','false'));if(on){pn.hidden=true;return}bt.setAttribute('aria-expanded','true');const mo=pd(e.wk),su=iso(mo.getTime()+6*DAY),d=new Date(mo.getTime());d.setUTCDate(d.getUTCDate()+3);const y=d.getUTCFullYear(),w=Math.ceil(((d-Date.UTC(y,0,1))/DAY+1)/7);pn.innerHTML=`<div class="verh"><b>${esc(e.v)}</b> · ${y}년 ${w}주차 (${md(e.wk)}~${md(su)})</div><ul>${e.items.map(i=>`<li>${esc(i)}</li>`).join('')}</ul>`;pn.hidden=false});
 
 function scroller(w,sel){const k=w.querySelector(sel),up=()=>{w.classList.toggle('l',k.scrollLeft>4);w.classList.toggle('r',k.scrollLeft+k.clientWidth<k.scrollWidth-4)};
@@ -558,7 +561,7 @@ function renderHot(){const t0=pd(TODAY),nowW=iso(t0.getTime()-((t0.getUTCDay()+6
   L.sort((a,b)=>(b.fav-a.fav)||(a.d1<b.d1?-1:a.d1>b.d1?1:0)||(b.r.top[0][1]-a.r.top[0][1]));$('hot-ev').textContent=MODE==='apt'?'인적성 결과':'서류 발표';
   $('hotl').innerHTML=L.length?`<div class="cwkw"><button type="button" class="cwa lf" aria-label="이전 회사 보기">◀</button><div class="hotl">${L.map((x,i)=>`<button type="button" class="hc${x.fav?' fav':''}${x.inr?' in':''}" data-h="${i}"><b>${esc(x.r.label)}${x.tl?' · '+esc(x.tl):''}</b>${x.d1===todayKST()?'<span class="tdb">오늘</span>':x.d1===tomKST()?'<span class="tmb">내일</span>':''}${x.inr?'<span class="inb">✓ 표에 있음</span>':''}</button>`).join('')}</div><button type="button" class="cwa rt" aria-label="다음 회사 보기">▶</button></div>`:`<div class="hotnone">1순위 날이 이번 주·다음 주인 등록 공고가 없습니다. 위에서 직접 검색해 보세요.</div>`;
   $('hotl').querySelectorAll('.cwkw').forEach(w=>scroller(w,'.hotl'));$('hotl').querySelectorAll('[data-h]').forEach(b=>b.onclick=()=>{const x=L[+b.dataset.h];if(rows.some(y=>y.key===x.r.key)){rows=rows.filter(y=>y.key!==x.r.key);save();render();renderHot();$('status').hidden=true;return}NOJUMP=true;add({co:x.r.label,post:x.post||'',dl:''});NOJUMP=false;renderHot()})}
-$('limmore').onclick=()=>{const a=$('limmore').closest('.limits'),o=!a.classList.contains('open');a.classList.toggle('open',o);$('limmore').setAttribute('aria-expanded',String(o));$('limmore').textContent=o?'접기':'나머지 안내 4개 더 보기'};
+if($('limmore'))$('limmore').onclick=()=>{const a=$('limmore').closest('.limits'),o=!a.classList.contains('open');a.classList.toggle('open',o);$('limmore').setAttribute('aria-expanded',String(o));$('limmore').textContent=o?'접기':'나머지 안내 4개 더 보기'};
 function dlSync(){$('q-dl-x').hidden=!$('q-dl').value;$('q-dl').closest('.dlw').classList.toggle('has',!!$('q-dl').value)}
 function setDl(v){$('q-dl').value=v;dlSync();if(v)$('f').classList.add('more')}
 $('q-dl').addEventListener('input',dlSync);$('q-dl').addEventListener('change',dlSync);$('q-dl-x').onclick=()=>{setDl('');$('q-dl').focus()};
@@ -675,10 +678,11 @@ document.querySelectorAll('[data-clr]').forEach(b=>b.onclick=e=>{e.preventDefaul
 (function(){
   const f=document.getElementById('f');
   f.classList.add('more');
-  const v=document.getElementById('vox'),vb=document.getElementById('vox-open');
-  const open=o=>{v.classList.toggle('open',o);vb.setAttribute('aria-expanded',String(o));vb.textContent=o?'접기':'의견 보내기'};
-  vb.onclick=()=>open(!v.classList.contains('open'));
-  document.querySelectorAll('a[href="#vox"]').forEach(a=>a.addEventListener('click',()=>open(true)));
+  const v=document.getElementById('vox');
+  document.getElementById('vox-x').onclick=()=>v.close();
+  let downOut=false;v.addEventListener('pointerdown',e=>{downOut=e.target===v});
+  v.addEventListener('click',e=>{if(downOut&&e.target===v)v.close();downOut=false}); // 바깥에서 눌렀다 바깥에서 뗄 때만 닫힘
+  document.querySelectorAll('a[href="#vox"]').forEach(a=>a.addEventListener('click',e=>{e.preventDefault();openVox();setTimeout(()=>{const m=document.getElementById('vox-m');if(m)m.focus()},50)}));
 })();
 (function(){
   const cv=document.getElementById('caveat');if(!cv)return;
@@ -689,15 +693,30 @@ document.querySelectorAll('[data-clr]').forEach(b=>b.onclick=e=>{e.preventDefaul
 document.addEventListener('click',e=>{const b=e.target.closest('.more1');if(!b)return;const row=b.closest('tr,.card');if(!row)return;const o=row.classList.toggle('open');row.querySelectorAll('.more1').forEach(x=>x.textContent=o?'접기':'더 보기')});
 (function(){let t,w=innerWidth;addEventListener('resize',()=>{clearTimeout(t);t=setTimeout(()=>{if(Math.abs(innerWidth-w)<4)return;w=innerWidth;const b=document.querySelector('#tblbox .tblwrap');if(b&&window.__rerender)window.__rerender()},150)})})();
 (function(){const f=document.getElementById('voxfab'),v=document.getElementById('vox');if(!f||!v)return;
-  f.addEventListener('click',e=>{e.preventDefault();v.scrollIntoView({behavior:'smooth',block:'start'});setTimeout(()=>{const m=document.getElementById('vox-m');if(m)m.focus({preventScroll:true})},500)});
-  if('IntersectionObserver' in window){new IntersectionObserver(es=>{es.forEach(x=>{f.hidden=x.isIntersecting;document.body.classList.toggle('voxvis',x.isIntersecting)})},{threshold:0.15}).observe(v)}
   const t=document.getElementById('topfab');const chk=()=>{t.hidden=scrollY<innerHeight};addEventListener('scroll',chk,{passive:true});chk();t.onclick=()=>{const h=document.getElementById('howto');if(h&&h.open)h.open=false;scrollTo({top:0,behavior:'smooth'})};
 })();
 (function(){if(typeof USEV1==='undefined'||!USEV1)return;const b=document.createElement('div');b.setAttribute('role','note');b.style.cssText='position:sticky;top:0;z-index:50;background:#fff7e6;border-bottom:1px solid #f5c26b;color:#7a4a00;font-size:13px;padding:6px 16px;text-align:center';b.textContent='관리자 보기: 이전 모델(v1)로 계산한 예측입니다. 「예측 방법」 설명은 현재 모델(v2) 기준입니다.';document.body.prepend(b)})();
 addEventListener('keydown',e=>{if(e.altKey&&e.shiftKey&&(e.key==='V'||e.key==='v'||e.code==='KeyV')){try{const v=localStorage.getItem('sf-model')==='v1';if(v)localStorage.removeItem('sf-model');else localStorage.setItem('sf-model','v1')}catch(_){}location.reload()}});
 (function(){let W=null,x0=0,s0=0,mv=false;
-document.addEventListener('pointerdown',e=>{if(e.pointerType!=='mouse'||e.button!==0)return;const w=e.target.closest&&e.target.closest('.tblwrap.scx');if(!w||e.target.closest('button,a,input,select,textarea,label'))return;W=w;x0=e.clientX;s0=w.scrollLeft;mv=false;e.preventDefault()});document.addEventListener('dragstart',e=>{if(W)e.preventDefault()},true);
+document.addEventListener('pointerdown',e=>{if(e.pointerType!=='mouse'||e.button!==0)return;const w=e.target.closest&&e.target.closest('.tblwrap.scx,.cal');if(!w||e.target.closest('button,a,input,select,textarea,label'))return;W=w;x0=e.clientX;s0=w.scrollLeft;mv=false;e.preventDefault()});document.addEventListener('dragstart',e=>{if(W)e.preventDefault()},true);
 document.addEventListener('pointermove',e=>{if(!W)return;const dx=e.clientX-x0;if(!mv&&Math.abs(dx)>4){mv=true;W.classList.add('drg')}if(mv){W.scrollLeft=s0-dx;e.preventDefault()}});
 const end=()=>{if(!W)return;W.classList.remove('drg');if(mv){const c=ev=>{ev.stopPropagation();ev.preventDefault();removeEventListener('click',c,true)};addEventListener('click',c,true);setTimeout(()=>removeEventListener('click',c,true),0)}W=null};
 document.addEventListener('pointerup',end);document.addEventListener('pointercancel',end)})();
 if(IMPORTED){const t=document.createElement('div');t.className='imptoast';t.setAttribute('role','status');t.textContent=IMPORTED>0?(IMPORTED>1?`예전 주소에서 찾아본 공고 ${IMPORTED-1}개와 즐겨찾기를 옮겨 왔습니다.`:'예전 주소의 설정을 옮겨 왔습니다.'):'예전 목록을 옮기지 못했습니다.';document.body.appendChild(t);setTimeout(()=>t.classList.add('out'),5000);setTimeout(()=>t.remove(),5600)}
+
+// 첫 접속 안내: 확인 전에는 닫을 수 없고, 확인하면 이 브라우저에서는 다시 뜨지 않음. 「이용 안내」로 다시 볼 수 있음.
+(function(){const d=document.getElementById('intro');if(!d||!d.showModal)return;const ok=document.getElementById('intro-ok'),go=document.getElementById('intro-go');
+  let acked=false;try{acked=localStorage.getItem('sf-ack')==='1'}catch(e){}
+  const show=re=>{ok.checked=re;go.disabled=!re;go.textContent=re?'닫기':'확인';ok.closest('label').hidden=re;d.showModal();(re?go:ok).focus()};
+  ok.onchange=()=>{go.disabled=!ok.checked};
+  go.onclick=()=>{if(!ok.checked)return;acked=true;try{localStorage.setItem('sf-ack','1')}catch(e){}d.close()};
+  d.addEventListener('cancel',e=>{if(!acked)e.preventDefault()});
+  const re=document.getElementById('intro-re');if(re)re.onclick=()=>show(true);
+  if(!acked)show(false);
+})();
+// 참고 정보: 한 번에 하나만 펼침
+(function(){const bs=[...document.querySelectorAll('.infob[data-p]')];bs.forEach(b=>b.onclick=()=>{const o=b.getAttribute('aria-expanded')!=='true';
+  bs.forEach(x=>{x.setAttribute('aria-expanded','false');document.getElementById('p-'+x.dataset.p).hidden=true});
+  if(o){b.setAttribute('aria-expanded','true');document.getElementById('p-'+b.dataset.p).hidden=false;if(b.dataset.p==='how'){const h=document.getElementById('howto');if(h)h.open=true}}})})();
+
+(function(){const box=document.getElementById('calbox');if(!box)return;new MutationObserver(()=>{const c=box.querySelector('.cal');if(!c)return;const ms=[...c.querySelectorAll('.calm')];const now=new Date(Date.now()+9*36e5),lab=now.getUTCFullYear()+'년 '+(now.getUTCMonth()+1)+'월';let i=ms.findIndex(m=>(m.querySelector('h3')||{}).textContent===lab);if(i<0)i=ms.length-1;const per=innerWidth>700?3:1,first=Math.max(0,i-per+1);requestAnimationFrame(()=>{c.scrollLeft=ms[first]?ms[first].offsetLeft-ms[0].offsetLeft:0})}).observe(box,{childList:true})})();
