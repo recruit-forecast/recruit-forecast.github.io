@@ -1,4 +1,4 @@
-<!doctype html><html lang="ko"><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="robots" content="noindex"><link rel="stylesheet" href="style.css"><link rel="icon" type="image/svg+xml" href="logo.svg"></head><body>
+<!doctype html><html lang="ko"><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="robots" content="noindex"><link rel="stylesheet" href="style.css?v=__V__"><link rel="icon" type="image/svg+xml" href="logo.svg"></head><body>
 <title>서류 발표 예측기</title>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700;800&family=IBM+Plex+Mono:wght@500;600&display=swap" rel="stylesheet">
@@ -164,7 +164,7 @@
     Object.keys(all).forEach(function(k){if(!(k in md)&&!(k in cfg))cfg[k]=all[k]});
     var ref=document.currentScript||document.getElementById('boot');
     [['md',md],['cfg',cfg]].forEach(function(x){var s=document.createElement('script');s.id=x[0];s.type='application/json';s.textContent=JSON.stringify(x[1]);ref.before(s)});
-    ['model.js','app.js'].forEach(function(src){var s=document.createElement('script');s.src=src;s.async=false;document.body.appendChild(s)});
+    ['model.js','app.js'].forEach(function(src){var s=document.createElement('script');s.src=src+'?v=__V__';s.async=false;document.body.appendChild(s)});
   }).catch(function(e){console.error(e);var p=document.createElement('p');p.style.cssText='margin:16px;color:#d93025';p.textContent='데이터를 불러오지 못했습니다. 새로고침해 주세요. ('+e.message+')';document.body.prepend(p)});
 })();
 </script>
