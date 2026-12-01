@@ -468,3 +468,5 @@ body.m-int #clr-rows,body.m-int #tools .tsep:last-of-type{display:none}
 /* 즐겨찾기 줄을 표 제목 줄 안으로: 제목 | 즐겨찾기 | 달력·정렬·지우기 */
 .head .favbar{flex:1 1 300px;min-width:0;margin:0}
 @media (max-width:700px){.head .favbar{flex:0 0 auto;width:100%}}
+/* 발표 완료 칸: 면접 열(청록)과 헷갈리지 않게 배경은 아주 연하게, 글자만 초록 */
+td.done,.cdone{background:#f6fbf7!important}
