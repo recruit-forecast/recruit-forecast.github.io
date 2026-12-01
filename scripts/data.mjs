@@ -11,7 +11,7 @@ export const FILE_KEYS = {
   postings: ['postings', 'aptPostings', 'aptSched', 'intSched', 'postTitles', 'postStart', 'upcoming', 'pendingPosts'],
   ledger: ['ledger', 'ledgerV1', 'aptLedger', 'ledgerArchive'],
   news: ['news', 'devlog'],
-  meta: ['perf', 'asof', 'asofAt', 'postChkAt'],
+  meta: ['perf', 'asof', 'asofAt', 'postChkAt', 'resChkAt'],
 };
 export const FILES = Object.keys(FILE_KEYS);
 

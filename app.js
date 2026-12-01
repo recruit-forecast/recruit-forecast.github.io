@@ -41,8 +41,10 @@ function todayKST(){return new Date(Date.now()+9*36e5).toISOString().slice(0,10)
 function tomKST(){return new Date(Date.now()+33*36e5).toISOString().slice(0,10)}
 const TODAY=todayKST()>C.asof?todayKST():C.asof;
 // 발표 여부는 하루가 끝나야 알 수 있으므로, '어제까지 발표 없음'을 조건으로 오늘은 후보로 남긴다
-const H20=TODAY===todayKST()&&new Date(Date.now()+9*36e5).getUTCHours()>=20;
-// 20시가 지나면 오늘도 '발표 없음'으로 보고 뺀다
+// 오늘 저녁 확인(매일 실행 저녁분)이 실제로 끝났으면 그 시각까지 '발표 없음'으로 보고 오늘도 뺀다.
+// 시계가 아니라 확인 시각을 보므로, 실행이 밀리거나 빠진 날 오늘을 잘못 빼지 않는다
+const RC=/^\d{4}-\d{2}-\d{2} \d{2}:\d{2}$/.test(C.resChkAt||'')?C.resChkAt:'';
+const H20=TODAY===todayKST()&&RC.slice(0,10)===TODAY;
 const CD=H20?TODAY:new Date(new Date(TODAY+'T00:00:00Z').getTime()-864e5).toISOString().slice(0,10);
 const norm=s=>s.toLowerCase().replace(/[\s\-_·.()]/g,'').replace(/㈜|\(주\)|주식회사/g,'');
 const CHO='rRseEfaqQtTdwWczxvg'.split('');
@@ -390,7 +392,7 @@ function whyHTML0(r){if(!r||!r.co)return '';const K=r.K||(r.emp==='채용연계�
   if(r.type==='done'){const g=bdBtw(r.dl,r.actual);L.push(`이번에는 ${base} ${mdw(r.dl)} 후 <b>영업일 ${g}일</b>(${mdw(r.actual)}) 만에 발표됐습니다${n?` (과거 보통 ${med(bds)}일)`:''}.`);return L}
   let cur=M.predict(K,r.dl,CD>r.dl?CD:r.dl).days;if(r.aj){const A=aptAdj(r.co.key,r.hk,r.dl,cur);if(A)cur=A.days}const lg=cur.map(([d,p])=>[bdBtw(r.dl,d),p,d]);
   const q=f=>{let c=0;for(const x of lg){c+=x[1];if(c>=f)return x}return lg[lg.length-1]};const lt=bdBtw(r.dl,r.top[0][0]);const [lm,,dm]=q(0.5);let [la,,da]=q(0.25),[lb,,db]=q(0.75);if(lt<la){la=lt;da=r.top[0][0]}if(lt>lb){lb=lt;db=r.top[0][0]}
-  let gone='';if(CD>r.dl){const u=M.predict(K,r.dl,null);const g=u.days.filter(([d])=>d<=CD).reduce((a,[,p])=>a+p,0);if(g>=0.03)gone=` ${H20?'오늘':'어제'} ${mdw(CD)} 20:00까지 발표가 없었으니 ${H20?'오늘':'어제'}까지는 빼고 다시 계산했습니다.`}
+  let gone='';if(CD>r.dl){const u=M.predict(K,r.dl,null);const g=u.days.filter(([d])=>d<=CD).reduce((a,[,p])=>a+p,0);if(g>=0.03)gone=` ${H20?'오늘':'어제'} ${mdw(CD)}${H20?' '+RC.slice(11,16):''}까지 발표가 없었으니 ${H20?'오늘':'어제'}까지는 빼고 다시 계산했습니다.`}
   const V2W=MODE==='doc'&&MDOC.isV2();let muT='';if(V2W&&n){try{muT=MDOC.partsV2(K,r.dl).mu.toFixed(1)}catch(e){}}
   L.push(V2W?`<b>이번 예상 간격</b> · ${n&&muT?`최근 회차일수록 크게 반영해 따라간 이 회사의 「지금 수준」은 <b>영업일 ${muT}일</b>입니다. 여기에 같은 방식의 예측이 과거에 빗나간 정도와 이 회사 고유의 간격 모양을 섞으면`:'다른 회사들의 간격을 모으면'} <b>영업일 ${lt}일 뒤가 1순위</b>이고, 대부분 ${la}~${lb}일 사이입니다.${gone}`:`<b>이번 예상 간격</b> · ${n?'최근 회차일수록 크게 반영하고 다른 회사 패턴을 조금 섞으면':'다른 회사들의 간격을 모으면'} <b>영업일 ${lt}일 뒤가 가장 가능성이 높고</b>, 대부분 ${la}~${lb}일 사이입니다.${gone}`);
   L.push(`<b>날짜로 옮기면</b> · ${base} ${mdw(r.dl)} + ${lt}영업일 → <b>${mdw(r.top[0][0])}</b>${la!==lb?` (${la}~${lb}일이면 ${md(da)}~${md(db)})`:''}.${MODE==='doc'?wdTxt(K,r.dl):''}`);
@@ -542,7 +544,7 @@ buildList();
  const tdRow=(l,o,hint)=>`<div class="nrow"><div class="nlab">${l}${hint?`<small>${hint}</small>`:''}</div><div class="nchips">${o.a.length?o.a.map(x=>`<span class="nchip"><b>${esc(x.n)}</b>${x.t?`<small>${esc(x.t)}</small>`:''}</span>`).join(''):'<span class="nnone">없음</span>'}</div></div>`;
  // 관리자 수정 내역: 데이터 순서와 상관없이 최신 버전(주)이 먼저
  const DEVS=()=>[...(C.devlog||[])].sort((x,y)=>(x.wk<y.wk?1:-1));
- const tdHTML=`<div class="nsec tdsec"><h3>${TD.HL} <small>공고 시작·마감·발표가 실제로 일어난 날 기준 · 발표는 매 영업일 20시 갱신 후 반영</small></h3>${tdRow(TD.RL+' 시작된 공고',TD.st,'')}${tdRow(TD.RL+' 마감',TD.dl,'')}${tdRow(TD.RL+' 발표 완료',TD.an,'')}${TD.up.length?tdRow('곧 열릴 공고',{a:TD.up},'마감일이 확인되면 바로 예측'):''}</div>`;
+ const tdHTML=`<div class="nsec tdsec"><h3>${TD.HL} <small>공고 시작·마감·발표가 실제로 일어난 날 기준 · 발표는 매 영업일 저녁 8시경 갱신 후 반영</small></h3>${tdRow(TD.RL+' 시작된 공고',TD.st,'')}${tdRow(TD.RL+' 마감',TD.dl,'')}${tdRow(TD.RL+' 발표 완료',TD.an,'')}${TD.up.length?tdRow('곧 열릴 공고',{a:TD.up},'마감일이 확인되면 바로 예측'):''}</div>`;
  $('upd-list').innerHTML=tdHTML+`<div class="nsec"><h3>회사 소식 <small>${WKL} ${(()=>{const F=md(FIRST<'9999'?FIRST:(N.week||C.asof)),L2=md(LAST||N.week||C.asof);return F===L2?F:F+'~'+L2})()} 갱신분${MULTI?` · <b class="newtxt">NEW</b> = ${md(LAST)}에 새로 추가된 ${nNew}건`:''} · 관심 회사가 없으면 검색 후 요청해 주세요</small></h3>${coHTML||'<div class="nnone">'+WKL+' 회사 관련 변경 없음</div>'}</div>`
   +((N.other||[]).length?`<div class="nsec"><h3>기타 변경</h3><ul>${N.other.map(i=>`<li>${esc(i)}</li>`).join('')}</ul></div>`:'')
   ;if($('devbox'))$('devbox').innerHTML=((C.devlog||[]).length?`<div class="nsec devlog"><p class="devh"><small>최신 ${esc(DEVS()[0].v)} 버전 · 버전을 누르면 그 주의 수정 내역이 펼쳐집니다</small></p><div class="vers">${DEVS().map(e=>`<button type="button" class="verb" data-v="${esc(e.v)}" aria-expanded="false">${esc(e.v)}</button>`).join('')}</div><div id="verpanel" hidden></div></div>`:'')}

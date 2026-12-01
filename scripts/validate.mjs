@@ -200,7 +200,7 @@ export function validate(head, base = null, { allowExisting = false } = {}) {
   if (base) for (const f of FROZEN) if (!same(head[f], base[f])) chg(`${f}: 변경(사람만 고치는 값)`);
 
   if (!isDate(head.asof)) err('asof 날짜 아님');
-  if (head.asofAt && !/^\d{4}-\d{2}-\d{2} \d{2}:\d{2}$/.test(head.asofAt)) err('asofAt 형식(YYYY-MM-DD HH:MM) 아님');
+  for (const k of ['asofAt', 'postChkAt', 'resChkAt']) if (head[k] && !/^\d{4}-\d{2}-\d{2} \d{2}:\d{2}$/.test(head[k])) err(`${k} 형식(YYYY-MM-DD HH:MM) 아님`);
 
   if (!allowExisting) errors.push(...existing.map(m => '[기존 데이터] ' + m));
   return { errors, existing };
