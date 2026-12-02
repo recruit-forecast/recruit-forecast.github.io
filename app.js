@@ -1,4 +1,4 @@
-// 의견·제보 창(대화상자): 떠 있는 버튼·「알려 주기」·안내 링크가 모두 이걸로 엽니다.
+// 의견·제보 창(대화상자): 떠 있는 버튼·안내 링크가 이걸로 엽니다(행별 제보는 「알리기」 확성기 창에서 바로 보냄).
 function openVox(){const v=document.getElementById('vox');if(v&&!v.open)v.showModal()}
 // 옛 주소(Claude Artifact)에서 옮겨 온 브라우저 저장 내역: 이동 안내 페이지의 「내 목록 옮기기」가 #import=…로 넘김.
 // 목록·즐겨찾기는 지금 것과 합치고(중복 제거), 보기 설정은 비어 있을 때만 채움. 받은 뒤 주소에서 바로 지움.
@@ -175,12 +175,16 @@ const tsDone=el=>{try{if(el.dataset.wid)window.turnstile.remove(el.dataset.wid)}
 const wPost=(p,b)=>fetch(WORKER+p,{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify(b)}).then(r=>{if(!r.ok)throw r.status;return r.json()});
 const WERR=s=>s===403?'사람 확인에 실패했습니다. 잠시 뒤 다시 시도해 주세요.':s===429?'짧은 시간에 너무 많이 보냈습니다. 한 시간 뒤 다시 시도해 주세요.':'보내지 못했습니다. 잠시 뒤 다시 시도해 주세요.';
 const CID=(()=>{try{let c=localStorage.getItem('sf-cid');if(!c){c=Math.random().toString(36).slice(2)+Date.now().toString(36);localStorage.setItem('sf-cid',c)}return c}catch(e){return ''}})();
-// 「발표 났어요」: 마감(기준일)이 지났고 아직 발표 기록이 없는 행. 이 브라우저에서 보낸 날짜를 기억함
+// 「알리기」(확성기): 데이터에 있는 회사의 모든 행. 창 안에서 고름
+//   · 발표 났어요: 기준일(마감·종료일·직전 발표)이 지났고 아직 발표 기록이 없는 예측 행만. 날짜 → Worker /report
+//     (같은 날짜 두 명 이상이면 매일 실행이 기록에 넣음, 면접은 키 「I:회사|단계」로 단계까지 구분)
+//   · 일정이 틀렸어요: 글 → Worker /voice(소리함과 같은 곳, 관리자가 읽음)
+// 이 브라우저에서 보낸 발표 날짜를 기억함
 const REPS=(()=>{try{return JSON.parse(localStorage.getItem('sf-rep')||'{}')}catch(e){return {}}})();
 const repId=r=>MODE+'|'+r.K+'|'+r.dl;
-// 면접 탭은 제보를 기록으로 옮기지 않으므로 버튼을 두지 않음
+const canRes=r=>r.type==='pred'&&!!r.K&&!!r.dl&&r.dl<todayKST();
 const REPI='<svg viewBox="0 0 20 20" width="15" height="15" aria-hidden="true"><path d="M3 8.2v3.6c0 .5.4.9.9.9H6l5.4 3.4c.4.3 1-.1 1-.6V4.5c0-.5-.6-.9-1-.6L6 7.3H3.9c-.5 0-.9.4-.9.9z" fill="currentColor"/><path d="M14.6 7.2a4 4 0 0 1 0 5.6M16.6 5.2a6.8 6.8 0 0 1 0 9.6" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>';
-const REPB=(r,i,ic)=>{if(!(WORKER&&MODE!=='int'&&r.type==='pred'&&r.K&&r.dl&&r.dl<todayKST()))return '';const d=REPS[repId(r)],t=d?'알림 보냄 · '+md(d):'발표 알리기';return ic?`<button type="button" class="repb repi${d?' done':''}" data-repi="${i}" title="${t}" aria-label="${esc(r.label)} ${t}">${REPI}</button>`:`<button type="button" class="repb${d?' done':''}" data-repi="${i}">${d?t:t+' ＋'}</button>`};
+const REPB=(r,i,ic)=>{if(!(WORKER&&r.co))return '';const d=canRes(r)&&REPS[repId(r)],t=d?'알림 보냄 · '+md(d):canRes(r)?'발표·일정 알리기':'일정 알리기';return ic?`<button type="button" class="repb repi${d?' done':''}" data-repi="${i}" title="${t}" aria-label="${esc(r.label)} ${t}">${REPI}</button>`:`<button type="button" class="repb${d?' done':''}" data-repi="${i}">${d?t:t+' ＋'}</button>`};
 let FAV=[];try{FAV=JSON.parse(localStorage.getItem('sf-fav')||'[]')}catch(e){}
 const isFav=n=>FAV.includes(n);function saveFav(){try{localStorage.setItem('sf-fav',JSON.stringify(FAV))}catch(e){}}
 function togFav(n){FAV=isFav(n)?FAV.filter(x=>x!==n):[...FAV,n];saveFav();render();renderHot()}
@@ -410,15 +414,10 @@ function whyHTML0(r){if(!r||!r.co)return '';const K=r.K||(r.emp==='채용연계�
   if(r.stage)L.push(`인성·적성을 따로 보는 회사라, 아직 결과가 안 난 「${esc(r.stage)}」의 종료일을 기준으로 했습니다.`);
   return L}
 const TIP=document.createElement('div');TIP.className='whytip';TIP.setAttribute('role','tooltip');TIP.hidden=true;document.body.appendChild(TIP);let tipFor=null,tipAt=0,tipTouch=false,lastPT='',lastPTat=0;document.addEventListener('pointerdown',e=>{lastPT=e.pointerType;lastPTat=Date.now()},true);
-function showWhy(btn){const r=rows[+btn.dataset.why];const WQ=btn.dataset.warn,FQ=btn.dataset.flow;const FL=FQ?flowR(r):null;const L=FQ?(FL?FL.steps.map(esc):[]):WQ?(r.warn||[]).map(esc):whyHTML(r);if(!L.length)return;TIP.innerHTML=FQ?`<strong>${esc(r.label)} 전형 순서</strong><ol style="margin:0;padding-left:20px;display:flex;flex-direction:column;gap:3px">${L.map(x=>`<li>${x}</li>`).join('')}</ol><small>${FL.test==='unknown'?'올해 공고를 확인하지 못해 확실하지 않습니다 · ':''}공고 대조 ${md(FL.chk)} 기준</small><button type="button" class="tipact" data-rep="sch" data-i="${btn.dataset.why}">일정이 틀렸거나 새 공지가 있나요? 알려 주기 →</button>`:WQ?`<strong class="wt${btn.classList.contains('hi')?' hi':''}">이 회사 예측에서 주의할 점</strong><ul>${L.map(x=>`<li>${x}</li>`).join('')}</ul><small>「?」에서 예측 이유를 볼 수 있습니다.</small>`:`<strong>왜 이렇게 예측되었나요?</strong><ul>${L.map(x=>`<li>${x}</li>`).join('')}</ul><small>공식 일정이 아닌 과거 기록 기반 추정입니다.</small><button type="button" class="tipact" data-rep="res" data-i="${btn.dataset.why}">결과가 발표됐나요? 알려 주기 →</button>${r&&r.type==='done'?`<button type="button" class="tipact" data-rep="int" data-i="${btn.dataset.why}">면접 결과를 받으셨나요? 알려 주기 →</button>`:''}`;TIP.hidden=false;tipFor=btn;tipAt=Date.now();tipTouch=lastPT!=='mouse'&&Date.now()-lastPTat<1000;
+function showWhy(btn){const r=rows[+btn.dataset.why];const WQ=btn.dataset.warn,FQ=btn.dataset.flow;const FL=FQ?flowR(r):null;const L=FQ?(FL?FL.steps.map(esc):[]):WQ?(r.warn||[]).map(esc):whyHTML(r);if(!L.length)return;TIP.innerHTML=FQ?`<strong>${esc(r.label)} 전형 순서</strong><ol style="margin:0;padding-left:20px;display:flex;flex-direction:column;gap:3px">${L.map(x=>`<li>${x}</li>`).join('')}</ol><small>${FL.test==='unknown'?'올해 공고를 확인하지 못해 확실하지 않습니다 · ':''}공고 대조 ${md(FL.chk)} 기준</small>`:WQ?`<strong class="wt${btn.classList.contains('hi')?' hi':''}">이 회사 예측에서 주의할 점</strong><ul>${L.map(x=>`<li>${x}</li>`).join('')}</ul><small>「?」에서 예측 이유를 볼 수 있습니다.</small>`:`<strong>왜 이렇게 예측되었나요?</strong><ul>${L.map(x=>`<li>${x}</li>`).join('')}</ul><small>공식 일정이 아닌 과거 기록 기반 추정입니다.</small>`;TIP.hidden=false;tipFor=btn;tipAt=Date.now();tipTouch=lastPT!=='mouse'&&Date.now()-lastPTat<1000;
   const b=btn.getBoundingClientRect(),VW=document.documentElement.clientWidth,w=Math.min(380,VW-24);TIP.style.width=w+'px';let x=b.left+window.scrollX-10;x=Math.max(12+window.scrollX,Math.min(x,window.scrollX+VW-w-12));TIP.style.left=x+'px';
   const th=TIP.offsetHeight;let y=b.bottom+window.scrollY+8,up=false;if(b.bottom+th+16>window.innerHeight&&b.top>th+16){y=b.top+window.scrollY-th-8;up=true}TIP.style.top=y+'px';TIP.classList.toggle('up',up)}
 function hideWhy(){TIP.hidden=true;tipFor=null}
-TIP.addEventListener('click',e=>{const a=e.target.closest('.tipact');if(!a)return;const r=rows[+a.dataset.i];if(!r)return;const ev=MODE==='int'?'면접 결과':MODE==='apt'?'인적성 결과':'서류 결과';
-  const t=$('vox-t'),co=$('vox-co'),m=$('vox-m');t.value='일정 제보';co.value=r.label;
-  m.value=a.dataset.rep==='res'?`${r.label} ${r.hl} ${ev}가 발표되었습니다. 발표일: `:a.dataset.rep==='int'?`${r.label} ${r.hl} 면접 결과가 발표되었습니다. 전형(예: 1차·2차·최종): · 직무: · 발표일: `:`${r.label} ${r.hl} 인적성(전형) 일정: `;
-  ['vox-t','vox-co','vox-m'].forEach(id=>{$(id).dispatchEvent(new Event('input'));$(id).dispatchEvent(new Event('change'))});
-  hideWhy();openVox();setTimeout(()=>{m.focus();m.setSelectionRange(m.value.length,m.value.length)},50)});
 document.addEventListener('mouseover',e=>{const b=e.target.closest&&e.target.closest('.whyq,.warnq');if(b&&b!==tipFor)showWhy(b)});
 document.addEventListener('mouseout',e=>{const b=e.target.closest&&e.target.closest('.whyq,.warnq');if(b&&!b.contains(e.relatedTarget)&&!TIP.contains(e.relatedTarget)&&(!tipTouch||Date.now()-tipAt>600))hideWhy()});
 TIP.addEventListener('mouseleave',e=>{if(!(tipFor&&tipFor.contains(e.relatedTarget))&&!tipTouch)hideWhy()});
@@ -480,18 +479,30 @@ if(WORKER)document.addEventListener('click',async e=>{const b=e.target.closest&&
   const st=b.nextElementSibling,tb=document.createElement('div');tb.className='tsbox';tb.hidden=true;b.parentNode.insertBefore(tb,st.nextSibling);b.disabled=true;st.style.color='';st.textContent='보내는 중…';
   try{const ts=await tsToken(tb,a=>{st.textContent=a?'아래 사람 확인을 마치면 보내집니다.':'보내는 중…'});await wPost('/voice',{t:'예측 요청',co:r.label,src:r.q&&r.q.dl?'마감 '+r.q.dl:'',m:`${r.title||r.label} · ${LB().ev} 발표 예측 요청${r.q&&r.q.post?' · 공고: '+r.q.post:''}`,ts});st.textContent='요청을 보냈습니다.';b.textContent='요청 보냄'}
   catch(x){st.style.color='#d93025';st.textContent=WERR(x);b.disabled=false}finally{tsDone(tb);tb.remove()}});
-// 「발표 났어요」 작은 창: 발표일(기본 오늘) → 사람 확인 → 보내기
+// 「알리기」 작은 창: 발표 났어요(발표일, 기본 오늘) / 일정이 틀렸어요(글) 중 고름 → 사람 확인 → 보내기
 if(WORKER){const RB=document.createElement('div');RB.className='whytip repbox';RB.hidden=true;RB.setAttribute('role','dialog');document.body.appendChild(RB);let rbFor=null;
 const rbClose=()=>{const t=RB.querySelector('.tsbox');if(t)tsDone(t);RB.hidden=true;rbFor=null};
+const HINT={res:'같은 날짜를 두 명 이상 보내면 다음 매일 갱신(저녁 8시경)에 기록됩니다.',sch:'관리자가 읽고 전형 일정을 고칩니다.'};
 document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('.repb');if(!b){if(!RB.hidden&&!RB.contains(e.target))rbClose();return}
-  e.preventDefault();if(rbFor===b){rbClose();return}const r=rows[+b.dataset.repi];if(!r)return;rbClose();rbFor=b;const T=todayKST(),mn=iso(pd(r.dl).getTime()+DAY),id=repId(r);
-  RB.innerHTML=`<strong>${esc(r.label)} ${LB().ev}가 발표되었나요?</strong><label class="repd">발표일<input type="date" min="${mn}" max="${T}" value="${REPS[id]||T}"></label><div class="tsbox" hidden></div><div class="repact"><button type="button" class="go">보내기</button><button type="button" class="lnk">닫기</button></div><small aria-live="polite">같은 날짜 제보가 두 명 이상 모이면 관리자가 확인한 뒤 기록에 넣습니다.</small>`;
+  e.preventDefault();if(rbFor===b){rbClose();return}const r=rows[+b.dataset.repi];if(!r)return;rbClose();rbFor=b;const T=todayKST(),CR=canRes(r),mn=CR?iso(pd(r.dl).getTime()+DAY):'',id=repId(r);let kind=CR?'res':'sch';
+  const stg=MODE==='int'&&r.stage?' '+esc(outer(r.stage).trim()):'';
+  RB.innerHTML=`<strong>${esc(r.label)}${stg} 알리기</strong>`+(CR?`<div class="repseg" role="group" aria-label="알릴 내용"><button type="button" data-k="res" aria-pressed="true">${LB().ev}가 발표됐어요</button><button type="button" data-k="sch" aria-pressed="false">일정이 틀렸어요</button></div>`:'')
+    +`<div class="repv" data-v="res"${CR?'':' hidden'}><label class="repd">발표일<input type="date" min="${mn}" max="${T}" value="${REPS[id]||T}"></label></div>`
+    +`<div class="repv" data-v="sch"${CR?' hidden':''}><textarea rows="3" maxlength="700" aria-label="틀린 일정이나 새 공지 내용" placeholder="예: 1차면접이 12/8~9로 바뀌었다는 안내 메일을 받았어요"></textarea></div>`
+    +`<div class="tsbox" hidden></div><div class="repact"><button type="button" class="go">보내기</button><button type="button" class="lnk">닫기</button></div><small aria-live="polite"></small>`;
+  const go=RB.querySelector('.go'),st=RB.querySelector('small'),inp=RB.querySelector('input'),ta=RB.querySelector('textarea'),tb=RB.querySelector('.tsbox');
+  const setK=k=>{kind=k;RB.querySelectorAll('.repseg button').forEach(x=>x.setAttribute('aria-pressed',String(x.dataset.k===k)));RB.querySelectorAll('.repv').forEach(v=>{v.hidden=v.dataset.v!==k});st.style.color='';st.textContent=HINT[k]};
+  RB.querySelectorAll('.repseg button').forEach(x=>{x.onclick=()=>setK(x.dataset.k)});setK(kind);
   RB.hidden=false;const bb=b.getBoundingClientRect();RB.style.left=Math.max(8,Math.min(bb.left+scrollX,scrollX+innerWidth-RB.offsetWidth-8))+'px';RB.style.top=(bb.bottom+scrollY+8)+'px';
-  const go=RB.querySelector('.go'),st=RB.querySelector('small'),inp=RB.querySelector('input'),tb=RB.querySelector('.tsbox');RB.querySelector('.lnk').onclick=rbClose;
-  go.onclick=async()=>{const d=inp.value;if(!d||d<mn||d>T){st.style.color='#d93025';st.textContent=`${md(mn)}부터 오늘 사이 날짜를 골라 주세요.`;return}
+  RB.querySelector('.lnk').onclick=rbClose;
+  go.onclick=async()=>{const bad=t=>{st.style.color='#d93025';st.textContent=t};let d='',m='';
+    if(kind==='res'){d=inp.value;if(!d||d<mn||d>T)return bad(`${md(mn)}부터 오늘 사이 날짜를 골라 주세요.`)}else{m=ta.value.trim();if(m.length<5)return bad('무엇이 틀렸는지 다섯 글자 이상 적어 주세요.')}
     go.disabled=true;st.style.color='';st.textContent='보내는 중…';
-    try{const ts=await tsToken(tb,a=>{st.textContent=a?'아래 사람 확인을 마치면 보내집니다.':'보내는 중…'});await wPost('/report',{mode:MODE,key:r.K,label:r.label,hk:r.hk,base:r.dl,date:d,cid:CID,ts});REPS[id]=d;try{localStorage.setItem('sf-rep',JSON.stringify(REPS))}catch(_){}
-      st.textContent='보냈습니다. 고맙습니다.';b.classList.add('done');if(b.classList.contains('repi')){b.title='알림 보냄 · '+md(d);b.setAttribute('aria-label',r.label+' 알림 보냄 · '+md(d))}else b.textContent='알림 보냄 · '+md(d);setTimeout(()=>{if(rbFor===b)rbClose()},1200)}
+    try{const ts=await tsToken(tb,a=>{st.textContent=a?'아래 사람 확인을 마치면 보내집니다.':'보내는 중…'});
+      if(kind==='res'){await wPost('/report',{mode:MODE,key:r.K,label:r.label,hk:r.hk,base:r.dl,date:d,cid:CID,ts});REPS[id]=d;try{localStorage.setItem('sf-rep',JSON.stringify(REPS))}catch(_){}
+        b.classList.add('done');if(b.classList.contains('repi')){b.title='알림 보냄 · '+md(d);b.setAttribute('aria-label',r.label+' 알림 보냄 · '+md(d))}else b.textContent='알림 보냄 · '+md(d)}
+      else await wPost('/voice',{t:'일정 제보',co:r.label,src:'',m:`[${LB().ev.replace(' 결과','')} 탭 · ${r.hl||''}${r.stage?' · '+r.stage:''}] ${m}`,ts});
+      st.textContent='보냈습니다. 고맙습니다.';setTimeout(()=>{if(rbFor===b)rbClose()},1200)}
     catch(x){st.style.color='#d93025';st.textContent=WERR(x);go.disabled=false}finally{tsDone(tb)}}});
 addEventListener('keydown',e=>{if(e.key==='Escape'&&!RB.hidden)rbClose()})}
 let BT;function computeBT(){BT=(()=>{const wk=s=>{const t=pd(s).getTime(),wd=(pd(s).getUTCDay()+6)%7;return iso(t-wd*DAY)};let n=0,hit=0,ex=0,ae=[];const cos=new Set();
