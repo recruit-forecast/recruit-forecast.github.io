@@ -116,7 +116,8 @@
   "watch": [
     {"key":"LS ELECTRIC","official":["LS ELECTRIC","LS일렉트릭"],"gid":888,"chat":4779,"pairs":[["24H2","2024-10-02","2024-10-17"],["26H2","2026-10-11","2026-10-30"]],"postings":{"2026H2":"2026-10-11"},"src":["https://jasoseol.com/companies/888/careers","https://linkareer.com/search?filterType=ALL&q=LS%20ELECTRIC","https://m.catch.co.kr/Comp/RecruitInfo/388696"]},
     {"key":"두산그룹","official":["두산그룹","두산에너빌리티","두산밥캣","두산로보틱스"],"gid":15967,"chat":20914,"pairs":[["26H2","2026-09-21","2026-10-02"]],"postings":{"2026H2":"2026-09-21"},"src":["https://linkareer.com/search?filterType=ALL&q=%EB%91%90%EC%82%B0%EA%B7%B8%EB%A3%B9","https://m.catch.co.kr/Comp/RecruitInfo/382647","https://m.catch.co.kr/Comp/RecruitInfo/310425","https://m.catch.co.kr/Comp/RecruitInfo/L74201"]},
-    {"key":"한화테크라이프","official":["한화그룹 테크&라이프 부문","한화비전","한화세미텍","한화갤러리아"],"pairs":[["26H2","2026-10-11","2026-10-19"]],"postings":{"2026H2":"2026-10-11"},"src":["https://linkareer.com/activity/352123","https://linkareer.com/search?filterType=ALL&q=%ED%95%9C%ED%99%94%20%ED%85%8C%ED%81%AC%26%EB%9D%BC%EC%9D%B4%ED%94%84","https://www.catch.co.kr/Comp/RecruitInfo/RF7649"]}
+    {"key":"한화테크라이프","official":["한화그룹 테크&라이프 부문","한화비전","한화세미텍","한화갤러리아"],"pairs":[["26H2","2026-10-11","2026-10-19"]],"postings":{"2026H2":"2026-10-11"},"src":["https://linkareer.com/activity/352123","https://linkareer.com/search?filterType=ALL&q=%ED%95%9C%ED%99%94%20%ED%85%8C%ED%81%AC%26%EB%9D%BC%EC%9D%B4%ED%94%84","https://www.catch.co.kr/Comp/RecruitInfo/RF7649"]},
+    {"key":"르노코리아","official":["르노코리아","르노코리아자동차"],"aliases":["르노삼성자동차"],"pat":"대졸 ?신입|신입사원","gid":607,"chat":4498,"pairs":[],"postings":{},"src":["https://jasoseol.com/companies/607/careers","https://www.catch.co.kr/Comp/RecruitInfo/147481"]}
   ],
   "trkExcl": "연구장학생|계약학과|체험형|일경험|변호사|생산기술직|생산직|기능직|아카데미|캠프|SCSA|청년희망|교육생|장학|현장실습|계약직|유학생|international|International|전문학사|외국인 전형|\\(박사\\)|박사 전용|글로벌 채용전환형|객실승무원|기술서비스직|Global Talent|전문직"
 }
