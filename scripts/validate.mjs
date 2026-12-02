@@ -99,6 +99,9 @@ export function validate(head, base = null, { allowExisting = false } = {}) {
   for (const [k, o] of Object.entries(head.flow || {})) for (const [hk, f] of Object.entries(o)) {
     if (!TEST.includes(f.test)) err(`flow.${k}.${hk}: test는 ${TEST.join('/')} 중 하나`);
     if (!Array.isArray(f.steps) || !f.steps.length) err(`flow.${k}.${hk}: steps는 비어 있지 않은 배열`);
+    // np: indexes of steps with no pass/fail (everyone goes on), e.g. an AI면접 used only as interview reference
+    if (f.np !== undefined && (!Array.isArray(f.np) || f.np.some(i => !Number.isInteger(i) || i < 0 || i >= (f.steps || []).length)))
+      err(`flow.${k}.${hk}: np는 steps 번호(0부터) 배열`);
   }
   if (base) {
     for (const [k, o] of Object.entries(base.aptSched || {})) for (const [hk, L] of Object.entries(o)) {

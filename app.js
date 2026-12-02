@@ -122,11 +122,18 @@ const NOSEP=t=>t==='parallel'||t==='with_interview'||t==='reference'||t==='none'
 function NX(r,i){if(MODE!=='doc'||r.type!=='done'||!r.co||r.emp!=='신입'||String(r.K||'').includes('#'))return '';const FL=flowOf(r.co.key,r.hk);if(FL&&NOSEP(FL.test))return '';const k=r.co.key;if(!(MAPT.history(k).length||((C.aptSched||{})[k]||{})[r.hk]||((C.aptPostings||{})[k]||{})[r.hk]))return '';return `<button type="button" class="nxt" data-nxt="${i}">인적성 예측 보기 →</button>`}
 function NXI(r,i){if(MODE==='int')return '';if(!(r.type==='done'||(MODE==='apt'&&r.type==='na'))||!r.co||r.emp!=='신입'||String(r.K||'').includes('#'))return '';const FL=flowOf(r.co.key,r.hk);if(!FL||!(FL.steps||[]).some(s=>/면접/.test(s)))return '';if(MODE==='doc'&&!NOSEP(FL.test))return '';return `<button type="button" class="nxt nxi" data-nxi="${i}">면접 단계 보기 →</button>`}
 // 그 회사·반기의 면접 단계 상태: 끝난 단계, 다음 단계, 기준일(직전 발표일), 과거 기록
-function intState(key,hk){const FL=flowOf(key,hk);const iv=((FL&&FL.steps)||[]).filter(s=>/면접/.test(s));if(!iv.length)return null;const R=(C.intRes||{})[key]||[];const hs=hk.slice(2);
-  const done=[];let pend=null,pi=-1;iv.forEach((s,i)=>{if(pend)return;const d=R.find(x=>x.hk===hk&&SN(x.stage)===SN(s));if(d)done.push({s,res:d.res});else{pend=s;pi=i}});
-  let base=null;if(pend){if(pi>0)base=done.length?done[done.length-1].res:null;else{const c=[];SRC.doc.pairs.forEach(p=>{if(p[0]===key&&p[1]===hs&&p[3])c.push(p[3])});SRC.apt.pairs.forEach(p=>{if(p[0]===key&&p[1]===hs&&p[3])c.push(p[3])});(((C.aptSched||{})[key]||{})[hk]||[]).forEach(x=>{if(x.res)c.push(x.res)});base=c.length?c.sort().pop():null}}
-  const past=pend?R.filter(x=>x.hk!==hk&&SN(x.stage)===SN(pend)).sort((a,b)=>a.hk<b.hk?-1:1):[];return {FL,iv,done,pend,base,past}}
-function intCard(key,label,hk,hl,S,hi){const st=(S.FL.steps||[]).map(s=>{const d=S.done.find(x=>x.s===s);return `<span class="${d?'dn':s===S.pend?'iv':''}">${esc(s)}${d?` · ${md(d.res)} 발표`:''}</span>`}).join('<i>→</i>');
+// Interview stages = flow steps with 「면접」 in the name (users look for any 면접 here, AI면접 included).
+// A step with no pass/fail (flow.np index, or 「합불 없음/미반영」 in its name) never waits for a result: everyone
+// goes on. A step whose 면접 is only inside brackets (LG 종합서류평가(… AI면접)) is decided by the 서류·인적성
+// result already recorded in the other tabs.
+const NPRE=/합불\s*(없음|미반영)/,outer=s=>String(s).replace(/\([^)]*\)/g,'');
+function prevRes(key,hk){const hs=hk.slice(2),c=[];SRC.doc.pairs.forEach(p=>{if(p[0]===key&&p[1]===hs&&p[3])c.push(p[3])});SRC.apt.pairs.forEach(p=>{if(p[0]===key&&p[1]===hs&&p[3])c.push(p[3])});(((C.aptSched||{})[key]||{})[hk]||[]).forEach(x=>{if(x.res)c.push(x.res)});return c.length?c.sort().pop():null}
+function intState(key,hk){const FL=flowOf(key,hk);const st=(FL&&FL.steps)||[];const ivx=[];st.forEach((s,i)=>{if(/면접/.test(s))ivx.push({s,np:((FL&&FL.np)||[]).includes(i)||NPRE.test(s),side:!/면접/.test(outer(s))})});if(!ivx.some(x=>!x.np&&!x.side))return null;const R=(C.intRes||{})[key]||[];
+  const done=[];let pend=null,npPrev=null;for(const x of ivx){if(pend)break;if(x.np){done.push({s:x.s,np:true});npPrev=x.s;continue}if(x.side){const r=prevRes(key,hk);if(r)done.push({s:x.s,res:r});npPrev=null;continue}const d=R.find(y=>y.hk===hk&&SN(y.stage)===SN(x.s));if(d){done.push({s:x.s,res:d.res});npPrev=null}else pend=x.s}
+  let base=null;if(pend){const L=[...done].reverse().find(x=>x.res);base=L?L.res:prevRes(key,hk)}
+  const past=pend?R.filter(x=>x.hk!==hk&&SN(x.stage)===SN(pend)).sort((a,b)=>a.hk<b.hk?-1:1):[];return {FL,iv:ivx.map(x=>x.s),done,pend,base,past,npPrev:pend?npPrev:null}}
+const lastRes=S=>[...S.done].reverse().find(x=>x.res)||null;
+function intCard(key,label,hk,hl,S,hi){const st=(S.FL.steps||[]).map(s=>{const d=S.done.find(x=>x.s===s);return `<span class="${d?'dn':s===S.pend?'iv':''}">${esc(s)}${d?d.res?` · ${md(d.res)} 발표`:' · 합불 없음':''}</span>`}).join('<i>→</i>');
   let line='';if(!S.pend)line='면접 결과까지 모두 발표됨';else if(S.past.length>=3&&S.base){intInit();const p=MINT.predict('I:'+key+'|'+SN(S.pend),S.base,CD>S.base?CD:S.base);
     if(p.expired||!p.days.length)line=`<b>${esc(S.pend)}</b> · 과거 기준 발표가 났어야 할 기간이 지났습니다(발표 여부 확인 필요)`;else{const t=[...p.days].sort((a,b)=>b[1]-a[1])[0];const w=Object.entries(p.weeks).reduce((a,b)=>b[1]>a[1]?b:a);line=`<b>${esc(S.pend)}</b> 결과 예상 · 1순위 <b>${mdw(t[0])}</b> (${pct(t[1])}) · 유력 주 <b>${wl(w[0])}</b> (${pct(w[1])}) <small>직전 발표 ${md(S.base)} 기준</small>`}}
   else line=`<b>${esc(S.pend)}</b> · ${S.past.length?'과거 발표: '+S.past.map(x=>`${x.hk.slice(2)} ${md(x.res)}`).join(', ')+` <small>(직전 발표 후 ${S.past.map(x=>bdBtw(x.base,x.res)).join('·')}영업일 · 기록 ${S.past.length}회라 예측 안 함)</small>`:'과거 발표 기록 없음'}`;
@@ -185,14 +192,14 @@ function intEval(q){const co=findCompany(q.co),p=parsePosting(q.post||''),hk=p.y
   const base={q,co,label,hl,hk,emp:'신입',notes:[],key:JSON.stringify(['int',label,hk]),warn:[]};const PT=()=>(((C.postTitles||{})[co&&co.key]||{})[hk]?{ptitle:C.postTitles[co.key][hk]}:{pph:'공고 이름 확인 안 됨'});
   const na=(t,x)=>({...base,type:'na',sub:hl+(x?' '+x:''),dl:'',na:t,...(co?PT():{})});
   if(!co)return na('데이터에 없는 회사입니다');const S=intState(co.key,hk);if(!S)return na('이 회사 전형 순서에 면접 단계가 확인되지 않았습니다');
-  if(!S.pend){const L=S.done[S.done.length-1],R0=((C.intRes||{})[co.key]||[]).find(x=>x.hk===hk&&SN(x.stage)===SN(L.s));return {...base,type:'done',stage:L.s,sub:hl+' '+L.s,K:'I:'+co.key+'|'+SN(L.s),...PT(),dl:R0&&R0.base||L.res,actual:L.res}}
-  const K='I:'+co.key+'|'+SN(S.pend);base.K=K;base.stage=S.pend;const pastTxt=S.past.length?' · 과거 발표: '+S.past.map(x=>`${x.hk.slice(2)} ${md(x.res)}(직전 발표 후 ${bdBtw(x.base,x.res)}영업일)`).join(', '):'';
-  if(S.past.length<3)return {...na(`과거 기록 ${S.past.length}회라 예측하지 않음${pastTxt}`,S.pend),stage:S.pend,K};
-  if(!S.base)return {...na(`직전 단계 발표일이 확인되지 않아 계산할 수 없음${pastTxt}`,S.pend),stage:S.pend,K};
-  const r0=MINT.predict(K,S.base,CD>S.base?CD:S.base);if(r0.expired||!r0.days.length)return {...na(`과거 기준으로 발표가 났어야 할 기간이 지났습니다. 발표 여부 확인 필요`,S.pend),stage:S.pend,K,dl:S.base};
-  return {...base,type:'pred',sub:hl+' '+S.pend,...PT(),dl:S.base,weeks:r0.weeks,top:topDays(r0),aj:null}}
+  if(!S.pend){const L=lastRes(S);if(!L)return na('면접 결과 기록이 없습니다');const R0=((C.intRes||{})[co.key]||[]).find(x=>x.hk===hk&&SN(x.stage)===SN(L.s));return {...base,type:'done',stage:L.s,sub:hl+' '+L.s,K:'I:'+co.key+'|'+SN(L.s),...PT(),dl:R0&&R0.base||L.res,actual:L.res}}
+  const K='I:'+co.key+'|'+SN(S.pend);base.K=K;base.stage=S.pend;const SP=S.pend+(S.npPrev&&!(((C.intSched||{})[co.key]||{})[hk]||[]).length?' · 지금 '+outer(S.npPrev).split('·')[0].trim()+' 진행 중(합불 없음)':'');const pastTxt=S.past.length?' · 과거 발표: '+S.past.map(x=>`${x.hk.slice(2)} ${md(x.res)}(직전 발표 후 ${bdBtw(x.base,x.res)}영업일)`).join(', '):'';
+  if(S.past.length<3)return {...na(`과거 기록 ${S.past.length}회라 예측하지 않음${pastTxt}`,SP),stage:S.pend,K};
+  if(!S.base)return {...na(`직전 단계 발표일이 확인되지 않아 계산할 수 없음${pastTxt}`,SP),stage:S.pend,K};
+  const r0=MINT.predict(K,S.base,CD>S.base?CD:S.base);if(r0.expired||!r0.days.length)return {...na(`과거 기준으로 발표가 났어야 할 기간이 지났습니다. 발표 여부 확인 필요`,SP),stage:S.pend,K,dl:S.base};
+  return {...base,type:'pred',sub:hl+' '+SP,...PT(),dl:S.base,weeks:r0.weeks,top:topDays(r0),aj:null}}
 function intDefaults(){const y=+TODAY.slice(0,4),hk=y+(+TODAY.slice(5,7)<=6?'H1':'H2'),hl=y+' '+(hk.endsWith('H1')?'상반기':'하반기'),SEEN=new Set(),out=[];
-  C.companies.forEach(c=>{if(SEEN.has(c.key))return;SEEN.add(c.key);const S=intState(c.key,hk);if(!S)return;const n=S.pend?S.past.length:((C.intRes||{})[c.key]||[]).filter(x=>x.hk!==hk&&SN(x.stage)===SN(S.done[S.done.length-1].s)).length;if(n<3)return;
+  C.companies.forEach(c=>{if(SEEN.has(c.key))return;SEEN.add(c.key);const S=intState(c.key,hk);if(!S)return;const L=lastRes(S);const n=S.pend?S.past.length:L?((C.intRes||{})[c.key]||[]).filter(x=>x.hk!==hk&&SN(x.stage)===SN(L.s)).length:0;if(n<3)return;
     const r=intEval({co:c.official[0]||c.name,post:hl+' 신입',dl:''});if(r.co)out.push(r)});return out}
 function evaluate(q){if(MODE==='int')return intEval(q);
   const co=findCompany(q.co),p=parsePosting(q.post),hk=p.year+p.half,hl=p.year+' '+(p.half==='H1'?'상반기':'하반기');
