@@ -127,7 +127,9 @@ function NXI(r,i){if(MODE==='int')return '';if(!(r.type==='done'||(MODE==='apt'&
 // goes on. A step whose 면접 is only inside brackets (LG 종합서류평가(… AI면접)) is decided by the 서류·인적성
 // result already recorded in the other tabs.
 const NPRE=/합불\s*(없음|미반영)/,outer=s=>String(s).replace(/\([^)]*\)/g,'');
-function prevRes(key,hk){const hs=hk.slice(2),c=[];SRC.doc.pairs.forEach(p=>{if(p[0]===key&&p[1]===hs&&p[3])c.push(p[3])});SRC.apt.pairs.forEach(p=>{if(p[0]===key&&p[1]===hs&&p[3])c.push(p[3])});(((C.aptSched||{})[key]||{})[hk]||[]).forEach(x=>{if(x.res)c.push(x.res)});return c.length?c.sort().pop():null}
+// A half's 서류·인적성 rows are labelled 「26H2」, or with a suffix when the half has a second posting
+// (「26H2인턴」, 「26H2b」): the plain label wins, otherwise any label of that half counts.
+function prevRes(key,hk){const hs=hk.slice(2),c=[];const P=[...SRC.doc.pairs,...SRC.apt.pairs].filter(p=>p[0]===key&&p[3]&&String(p[1]).startsWith(hs));const ex=P.filter(p=>p[1]===hs);(ex.length?ex:P).forEach(p=>c.push(p[3]));(((C.aptSched||{})[key]||{})[hk]||[]).forEach(x=>{if(x.res)c.push(x.res)});return c.length?c.sort().pop():null}
 function intState(key,hk){const FL=flowOf(key,hk);const st=(FL&&FL.steps)||[];const ivx=[];st.forEach((s,i)=>{if(/면접/.test(s))ivx.push({s,np:((FL&&FL.np)||[]).includes(i)||NPRE.test(s),side:!/면접/.test(outer(s))})});if(!ivx.some(x=>!x.np&&!x.side))return null;const R=(C.intRes||{})[key]||[];
   const done=[];let pend=null,npPrev=null;for(const x of ivx){if(pend)break;if(x.np){done.push({s:x.s,np:true});npPrev=x.s;continue}if(x.side){const r=prevRes(key,hk);if(r)done.push({s:x.s,res:r});npPrev=null;continue}const d=R.find(y=>y.hk===hk&&SN(y.stage)===SN(x.s));if(d){done.push({s:x.s,res:d.res});npPrev=null}else pend=x.s}
   let base=null;if(pend){const L=[...done].reverse().find(x=>x.res);base=L?L.res:prevRes(key,hk)}
