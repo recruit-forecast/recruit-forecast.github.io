@@ -182,7 +182,7 @@ const CID=(()=>{try{let c=localStorage.getItem('sf-cid');if(!c){c=Math.random().
 // 이 브라우저에서 보낸 발표 날짜를 기억함
 const REPS=(()=>{try{return JSON.parse(localStorage.getItem('sf-rep')||'{}')}catch(e){return {}}})();
 const repId=r=>MODE+'|'+r.K+'|'+r.dl;
-const canRes=r=>r.type==='pred'&&!!r.K&&!!r.dl&&r.dl<todayKST();
+const canRes=r=>(r.type==='pred'||r.nopred)&&!!r.K&&!!r.dl&&r.dl<todayKST();
 const REPI='<svg viewBox="0 0 20 20" width="15" height="15" aria-hidden="true"><path d="M3 8.2v3.6c0 .5.4.9.9.9H6l5.4 3.4c.4.3 1-.1 1-.6V4.5c0-.5-.6-.9-1-.6L6 7.3H3.9c-.5 0-.9.4-.9.9z" fill="currentColor"/><path d="M14.6 7.2a4 4 0 0 1 0 5.6M16.6 5.2a6.8 6.8 0 0 1 0 9.6" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>';
 const REPB=(r,i,ic)=>{if(!(WORKER&&r.co))return '';const d=canRes(r)&&REPS[repId(r)],t=d?'알림 보냄 · '+md(d):canRes(r)?'발표·일정 알리기':'일정 알리기';return ic?`<button type="button" class="repb repi${d?' done':''}" data-repi="${i}" title="${t}" aria-label="${esc(r.label)} ${t}">${REPI}</button>`:`<button type="button" class="repb${d?' done':''}" data-repi="${i}">${d?t:t+' ＋'}</button>`};
 let FAV=[];try{FAV=JSON.parse(localStorage.getItem('sf-fav')||'[]')}catch(e){}
@@ -200,12 +200,12 @@ function intEval(q){const co=findCompany(q.co),p=parsePosting(q.post||''),hk=p.y
   if(!co)return na('데이터에 없는 회사입니다');const S=intState(co.key,hk);if(!S)return na('이 회사 전형 순서에 면접 단계가 확인되지 않았습니다');
   if(!S.pend){const L=lastRes(S);if(!L)return na('면접 결과 기록이 없습니다');const R0=((C.intRes||{})[co.key]||[]).find(x=>x.hk===hk&&SN(x.stage)===SN(L.s));return {...base,type:'done',stage:L.s,sub:hl+' '+L.s,K:'I:'+co.key+'|'+SN(L.s),...PT(),dl:R0&&R0.base||L.res,actual:L.res}}
   const K='I:'+co.key+'|'+SN(S.pend);base.K=K;base.stage=S.pend;const SP=S.pend+(S.npPrev&&!(((C.intSched||{})[co.key]||{})[hk]||[]).length?' · 지금 '+outer(S.npPrev).split('·')[0].trim()+' 진행 중(합불 없음)':'');const pastTxt=S.past.length?' · 과거 발표: '+S.past.map(x=>`${x.hk.slice(2)} ${md(x.res)}(직전 발표 후 ${bdBtw(x.base,x.res)}영업일)`).join(', '):'';
-  if(S.past.length<3)return {...na(`과거 기록 ${S.past.length}회라 예측하지 않음${pastTxt}`,SP),stage:S.pend,K};
+  if(S.past.length<3)return {...na(`${outer(S.pend).trim()} · 과거 기록 ${S.past.length}회라 이 단계는 예측 불가${pastTxt}`,SP),stage:S.pend,K,nopred:1,dl:S.base||''};
   if(!S.base)return {...na(`직전 단계 발표일이 확인되지 않아 계산할 수 없음${pastTxt}`,SP),stage:S.pend,K};
   const r0=MINT.predict(K,S.base,CD>S.base?CD:S.base);if(r0.expired||!r0.days.length)return {...na(`과거 기준으로 발표가 났어야 할 기간이 지났습니다. 발표 여부 확인 필요`,SP),stage:S.pend,K,dl:S.base};
   return {...base,type:'pred',sub:hl+' '+SP,...PT(),dl:S.base,weeks:r0.weeks,top:topDays(r0),aj:null}}
 function intDefaults(){const y=+TODAY.slice(0,4),hk=y+(+TODAY.slice(5,7)<=6?'H1':'H2'),hl=y+' '+(hk.endsWith('H1')?'상반기':'하반기'),SEEN=new Set(),out=[];
-  C.companies.forEach(c=>{if(SEEN.has(c.key))return;SEEN.add(c.key);const S=intState(c.key,hk);if(!S)return;const L=lastRes(S);const n=S.pend?S.past.length:L?((C.intRes||{})[c.key]||[]).filter(x=>x.hk!==hk&&SN(x.stage)===SN(L.s)).length:0;if(n<3)return;
+  C.companies.forEach(c=>{if(SEEN.has(c.key))return;SEEN.add(c.key);const S=intState(c.key,hk);if(!S)return;const R=(C.intRes||{})[c.key]||[];if(!S.iv.some(s=>/면접/.test(outer(s))&&R.filter(x=>x.hk!==hk&&SN(x.stage)===SN(s)).length>=3))return;
     const r=intEval({co:c.official[0]||c.name,post:hl+' 신입',dl:''});if(r.co)out.push(r)});return out}
 function evaluate(q){if(MODE==='int')return intEval(q);
   const co=findCompany(q.co),p=parsePosting(q.post),hk=p.year+p.half,hl=p.year+' '+(p.half==='H1'?'상반기':'하반기');
@@ -236,7 +236,7 @@ function evaluate(q){if(MODE==='int')return intEval(q);
   {const FL=MODE==='apt'&&p.emp==='신입'?flowOf(co.key,hk):null;if(FL&&NOSEP(FL.test))return {...base,type:'na',sub:hl+' '+p.emp,...(((C.postTitles||{})[co.key]||{})[hk]?{ptitle:C.postTitles[co.key][hk]}:{pph:'공고 이름 확인 안 됨'}),dl:'',na:FL.test==='none'?'인적성 없음 · '+FL.steps.join(' → ')+(FL.desc?' '+FL.desc:''):'인적성 결과 발표 따로 없음 · '+FL.desc}}
   const INTERN=p.emp==='채용연계형 인턴',K=TP?TP.key:INTERN?co.key+'#인턴':co.key,EMP=TP?p.emp:INTERN?'인턴':'신입';base.K=K;
   const SCH0=((C.aptSched||{})[co.key]||{})[hk];const pooled=MODE==='apt'&&!M.history(K).length&&(q.dl||(C.aptPostings[K]||{})[hk])&&((co.apt&&co.apt.w!==null)||SCH0);
-  if(MODE==='apt'&&!M.history(K).length&&!pooled)return req(co.apt&&co.apt.w===null?`인적성 발표일 예측 대상이 아닙니다: ${co.apt.t}.`:'이 회사의 인적성 결과 발표 기록이 아직 없습니다. 기록을 모아야 예측할 수 있으니 요청을 보내 주세요.');
+  if(MODE==='apt'&&!M.history(K).length&&!pooled){const ptA=((C.postTitles||{})[co.key]||{})[hk]?{ptitle:C.postTitles[co.key][hk]}:{pph:'공고 이름 확인 안 됨'};return co.apt&&co.apt.w===null?{...base,type:'na',sub:hl+' '+p.emp,...ptA,dl:'',na:`인적성 결과 예측 대상 아님 · ${co.apt.t}`}:{...base,type:'na',nopred:1,sub:hl+' '+p.emp,...ptA,dl:'',na:'인적성 결과 기록 0회라 예측 불가 · 인적성 종료일(전체 일정의 마지막 날)을 직접 넣으면 다른 회사 패턴으로 참고 추정'}}
   if(INTERN&&!M.history(K).length)return req('이 회사는 채용연계형 인턴 발표 기록이 없습니다. 신입 공고와 같은 공고로 뽑는 인턴이라면 공고 이름에 「신입」으로 검색해 보세요. 인턴 공고가 따로 있다면 요청을 보내 주세요.');
   const hist=M.history(K).filter(h=>{const a=pd(h.a),hf=a.getUTCMonth()<6?'H1':'H2';return a.getUTCFullYear()+hf===hk&&h.emp===EMP&&!/수시/.test(h.r)});
   const STG=MODE==='apt'&&!INTERN&&!q.dl&&!hist.length?aptStage(co.key,hk):null;
@@ -307,7 +307,7 @@ function add(q,silent){const res=evaluate(q);
 function showStatus(r){const st=$('status');const chips=`<div class="chips"><span>이렇게 이해했습니다</span><span class="chip">${esc(r.label)}</span><span class="chip">${r.hl}</span><span class="chip">${r.emp}</span>${r.notes.length?`<span>· ${r.notes.map(esc).join(' · ')}</span>`:''}</div>`;
   let cls,ic,title,body,acts='';
   if(r.type==='pred'){cls='st-ok';ic='✓';const w=Object.entries(r.weeks).sort((a,b)=>b[1]-a[1])[0];title=`${r.label} 예측을 결과 표 맨 위에 추가했습니다`;body=`가장 유력한 날은 <b>${mdw(r.top[0][0])}</b> (${pct(r.top[0][1])}), 가장 유력한 주는 <b>${wl(w[0])}</b> (${pct1(w[1])})입니다.`;acts=`<a class="lnk" href="#tbl-h" data-jump="row">결과 보기</a>`}
-  else if(r.type==='na'){cls='st-done';ic='i';title=`${r.label} · 인적성 결과를 따로 발표하지 않습니다`;body=esc(r.na)+'. 결과 표에 회색으로 추가했습니다.';acts=`<a class="lnk" href="#tbl-h" data-jump="row">결과 보기</a>`}
+  else if(r.type==='na'){cls='st-done';ic='i';title=r.nopred?`${r.label} · 기록이 모자라 예측 불가`:`${r.label} · 인적성 결과를 따로 발표하지 않습니다`;body=esc(r.na)+'. 결과 표에 회색으로 추가했습니다.';acts=`<a class="lnk" href="#tbl-h" data-jump="row">결과 보기</a>`}
   else if(r.type==='done'){cls='st-done';ic='i';title=`${r.label} ${r.hl} ${r.emp} 공고는 이미 발표됐습니다`;body=`${LB().ev} 발표일은 <b>${mdw(r.actual)}</b>였습니다. 결과 표에 '발표 완료'로 추가했습니다.`;acts=`<a class="lnk" href="#tbl-h" data-jump="row">결과 보기</a>`}
   else{cls='st-req';ic='!';title=r.needDl?(MODE==='apt'?'인적성 종료일이 아직 확인되지 않았습니다 · 그래도 날짜를 직접 넣으면 그 날짜를 기준으로 예측할 수 있습니다':'이번 공고 마감일이 아직 확인되지 않았습니다 · 그래도 날짜를 직접 넣으면 그 날짜를 기준으로 예측할 수 있습니다'):'예측할 수 없어 아래 요청 목록에 담았습니다';body=r.needDl?`<div class="why">${esc(r.why)}</div><div class="why" style="margin-top:4px;color:var(--muted)">${r.upc?'예정된 공고는 마감일이 확인되면 자동으로 등록되니 요청을 보내지 않으셔도 됩니다.':'요청은 선택 사항입니다. 이 공고를 정식으로 등록해 두길 원하실 때만 보내 주세요'+(WORKER?'.':"(새 탭에 '응답이 기록되었습니다'가 뜨면 접수 완료).")}</div>`:`<div class="why">${esc(String(r.why).split('.')[0])}.</div>`;acts=r.needDl?(`<span class="inl"><input type="date" id="inl-dl" aria-label="${MODE==='apt'?'인적성 종료일':'서류 마감일'}"><button type="button" class="go" id="inl-go" style="padding:7px 14px">${MODE==='apt'?'이 종료일로 예측':'이 마감일로 예측'}</button></span>`+(r.co?'':`<button type="button" class="lnk" data-open-list>회사 목록에서 찾기</button>`)+`${SENDB(r,'이 공고 예측 요청 보내기')}<a class="lnk" href="#req-h" data-jump="req">요청 목록 보기 (${reqs.length})</a>`):((r.co?'':`<button type="button" class="lnk" data-open-list>회사 목록에서 찾기</button>`)+`<a class="lnk" href="#req-h" data-jump="req">요청 보내기·목록 보기 (${reqs.length})</a>`)}
   st.className='status '+cls;st.innerHTML=`<div class="ic" aria-hidden="true">${ic}</div><div class="body"><strong>${title}</strong><div>${body}</div>${chips}<div class="acts">${acts}</div></div>`;addX(st);st.hidden=false;
@@ -392,7 +392,7 @@ const HOLSET=new Set(MD.hol);const isBd=t=>{const d=new Date(t),w=d.getUTCDay();
 function bdAdd(s,n){let t=pd(s).getTime(),k=0;while(k<n){t+=DAY;if(isBd(t))k++}return iso(t)}
 function bdBtw(a,b){let t=pd(a).getTime(),e=pd(b).getTime(),k=0;while(t<e){t+=DAY;if(isBd(t))k++}return k}
 function whyHTML(r){if(!r||!r.co)return '';const FL=r.emp==='신입'?flowOf(r.co.key,r.hk):null;const fl=FL?`전형 순서: ${esc(FL.steps.join(' → '))}${FL.test==='unknown'?' (확실하지 않음)':''}`:'';
-  if(r.type==='na')return [esc(r.na),'전형 순서는 「인적성 결과 발표 따로 없음」 행 오른쪽 면접 칸의 「?」에서 볼 수 있습니다.'];const L=whyHTML0(r)||[];return L}
+  if(r.type==='na')return r.nopred?[esc(r.na),'같은 단계 발표 기록이 3회 모이면 이 자리에 자동으로 예측이 뜹니다.']:[esc(r.na),'전형 순서는 「인적성 결과 발표 따로 없음」 행 오른쪽 면접 칸의 「?」에서 볼 수 있습니다.'];const L=whyHTML0(r)||[];return L}
 function wdTxt(K,dl){try{const {G,O}=MDOC.wdOf(K,dl),gz=G.reduce((x,y)=>x+y,0),oz=O.reduce((x,y)=>x+y,0);if(gz<20)return '';const f=G.map((g,i)=>(O[i]+24*(g+1)/(gz+5))/(oz+24));const i=f.indexOf(Math.max(...f));const b=String(K).split('#')[0],c=C.companies.find(x=>x.key===b),g=grpOf(b,c?c.name:b,c);
   return ` 같은 주 안에서는 ${oz>=5?`${g?esc(g):'이 회사'} 발표 기록(${oz}건)과 전체 경향을 합쳐`:'전체 발표 기록에서'} 가장 많았던 <b>${'월화수목금'[i]}요일</b>(약 ${Math.round(100*f[i])}%) 쪽에 확률을 더 줬습니다.`}catch(e){return ''}}
 function whyHTML0(r){if(!r||!r.co)return '';const K=r.K||(r.emp==='채용연계형 인턴'?r.co.key+'#인턴':r.co.key);const ev=MODE==='int'?'면접 결과':MODE==='apt'?'인적성 결과':'서류 결과';const base=MODE==='int'?'직전 발표':MODE==='apt'?'인적성 종료일':'마감';
@@ -526,7 +526,7 @@ function buildList(){
   const seen=new Set(),items=[];
   const catOf=(k,c,o)=>{if(o&&CATO[o])return CATO[o];if(c&&c.cat&&CATS.some(x=>x[0]===c.cat))return c.cat;if(k==='HD현대')return '조선·중공업·방산·항공';for(const [cc,ks] of CATS)if(ks.includes(k))return cc;return '기타'};
   C.companies.forEach(c=>c.official.forEach(o=>{if(seen.has(o))return;if(MODE==='apt'&&!M.history(c.key).length&&!Object.keys((C.aptPostings||{})[c.key]||{}).length&&!((flowOf(c.key,(pd(TODAY).getUTCFullYear())+(pd(TODAY).getUTCMonth()<6?'H1':'H2'))||{}).test&&NOSEP(flowOf(c.key,(pd(TODAY).getUTCFullYear())+(pd(TODAY).getUTCMonth()<6?'H1':'H2')).test)))return;seen.add(o);
-    const r=evaluate({co:o,post:'',dl:''});let st=r.type==='pred'?'pred':r.type==='done'||r.type==='na'?'done':'need';if(st==='need'){const H=pd(TODAY).getUTCFullYear()+(pd(TODAY).getUTCMonth()<6?'H1':'H2');if(MODE==='apt'?(SRC.doc.postings[c.key]||{})[H]:(C.upcoming||[]).some(x=>x.key===c.key&&x.hk===H))st='wait'}
+    const r=evaluate({co:o,post:'',dl:''});let st=r.type==='pred'?'pred':r.type==='done'||(r.type==='na'&&!r.nopred)?'done':'need';if(st==='need'){const H=pd(TODAY).getUTCFullYear()+(pd(TODAY).getUTCMonth()<6?'H1':'H2');if(MODE==='apt'?(SRC.doc.postings[c.key]||{})[H]:(C.upcoming||[]).some(x=>x.key===c.key&&x.hk===H))st='wait'}
     const n=M.history(c.key).length,ni=M.history(c.key+'#인턴').length;
     items.push({o,c,cat:catOf(c.key,c,o),st,n,ni,grp:c.groupNote&&o!==c.name?c.groupNote:'',
       tip:st==='pred'?(MODE==='apt'&&!n?`이번 인적성 종료일 ${md(r.dl)} 등록됨 · 이 회사 인적성 기록이 없어 다른 회사 패턴으로만 추정(신뢰도 매우 낮음)`:`이번 ${LB().dls} ${md(r.dl)} 등록됨`):st==='done'?(r.type==='na'?r.na:`이번 반기 ${md(r.actual)} 발표 완료`):(st==='wait'?(MODE==='apt'?'공고 있음 · 인적성 날짜 확인 안 됨 (날짜를 직접 넣으면 예측)':'공고 예정 · 마감일 확인 안 됨 (날짜를 직접 넣으면 예측)'):`공고 확인 안 됨 (공고 확인 기준일 ${md(C.asof)}) · 날짜를 직접 넣으면 예측`),
@@ -605,7 +605,7 @@ document.addEventListener('keydown',e=>{if(e.key==='Escape'&&DP){const i=DP.inp;
 function MD_APT_KEYS(){return SRC.apt.pairs.map(p=>p[0])}
 function applyModeUI(){const apt=MODE==='apt',IM=MODE==='int';document.body.classList.toggle('m-apt',apt);document.body.classList.toggle('m-int',IM);['q-co','q-post','q-dl'].forEach(id=>{const x=$(id);if(x)x.disabled=IM});document.querySelectorAll('#f button,.examples button').forEach(x=>x.disabled=IM);document.querySelectorAll('.apton').forEach(e=>e.hidden=!apt);document.querySelectorAll('.apoff').forEach(e=>e.hidden=apt);document.querySelectorAll('.modes [data-mode]').forEach(b=>b.setAttribute('aria-selected',String(b.dataset.mode===MODE)));
   $('h-ev').textContent=IM?'면접 결과':apt?'인적성 결과':'서류 발표';$('dl-lab').textContent=LB().dl;$('dl-hint').innerHTML=apt?'비워도 됨 · 본인 응시일 아닌 전체 일정 기준':'비워도 됨 · 등록된 마감일 자동 적용';$('sort-dl').textContent=IM?'직전 발표 빠른 순':apt?'종료일 빠른 순':'마감 빠른 순';$('tbl-h').textContent='내가 찾아본 공고';
-  $('demobox').hidden=true;$('demobox').innerHTML='<b>베타</b> · 인적성 결과 기록은 아직 '+new Set((MD_APT_KEYS())).size+'개사 '+(SRC.apt.pairs.length)+'회뿐입니다. 기록이 없는 회사는 다른 회사 패턴으로만 추정하므로 참고용으로만 보세요. 매주 결과가 쌓이면 정확도가 올라갑니다.';$('modehint').textContent=IM?'면접 결과는 지원자 커뮤니티에 거의 공유되지 않아 대부분 회사의 발표 기록이 3회 미만입니다. 그래서 검색 예측은 제공하지 않고, 기록이 3회 이상인 회사만 참고용으로 보여 줍니다 (직전 단계 발표일 기준)':apt?'인적성 종료일(본인 응시일이 아닌 전체 일정 기준)로 결과 발표일을 예측합니다 (신입 공채, 기록 있는 회사만)':'서류 마감일 기준으로 서류 결과 발표일을 예측합니다';}
+  $('demobox').hidden=true;$('demobox').innerHTML='<b>베타</b> · 인적성 결과 기록은 아직 '+new Set((MD_APT_KEYS())).size+'개사 '+(SRC.apt.pairs.length)+'회뿐입니다. 기록이 없는 회사는 다른 회사 패턴으로만 추정하므로 참고용으로만 보세요. 매주 결과가 쌓이면 정확도가 올라갑니다.';$('modehint').textContent=IM?'면접 결과는 지원자 커뮤니티에 거의 공유되지 않아 대부분 회사의 발표 기록이 3회 미만입니다. 그래서 검색 예측은 제공하지 않고, 면접 단계 중 하나라도 기록이 3회 이상인 회사만 참고용으로 보여 줍니다. 기록이 모자란 단계는 「예측 불가」로 표시합니다 (직전 단계 발표일 기준)':apt?'인적성 종료일(본인 응시일이 아닌 전체 일정 기준)로 결과 발표일을 예측합니다 (신입 공채, 기록 있는 회사만)':'서류 마감일 기준으로 서류 결과 발표일을 예측합니다';}
 function setMode(m){if(m===MODE)return;MODE=m;try{localStorage.setItem('sf-mode',MODE)}catch(e){}
   applyMode();applyModeUI();restore();applySort();$('status').hidden=true;setDl('');if(MODE!=='int'){computeBT();buildList()}render();renderHot()}
 document.querySelectorAll('.modes [data-mode]').forEach(b=>b.onclick=()=>setMode(b.dataset.mode));
