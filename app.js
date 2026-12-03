@@ -1,3 +1,5 @@
+// 화면 조절값: 주차별 확률 칸은 최대 WMAX주까지, 그 뒤 주들은 「○/○ 이후」 한 칸에 합침(행의 확률 합 100% 유지).
+const WMAX=5;
 // 의견·제보 창(대화상자): 떠 있는 버튼·안내 링크가 이걸로 엽니다(행별 제보는 「알리기」 확성기 창에서 바로 보냄).
 function openVox(){const v=document.getElementById('vox');if(v&&!v.open)v.showModal()}
 // 옛 주소(Claude Artifact)에서 옮겨 온 브라우저 저장 내역: 이동 안내 페이지의 「내 목록 옮기기」가 #import=…로 넘김.
@@ -200,7 +202,7 @@ function intEval(q){const co=findCompany(q.co),p=parsePosting(q.post||''),hk=p.y
   if(!co)return na('데이터에 없는 회사입니다');const S=intState(co.key,hk);if(!S)return na('이 회사 전형 순서에 면접 단계가 확인되지 않았습니다');
   if(!S.pend){const L=lastRes(S);if(!L)return na('면접 결과 기록이 없습니다');const R0=((C.intRes||{})[co.key]||[]).find(x=>x.hk===hk&&SN(x.stage)===SN(L.s));return {...base,type:'done',stage:L.s,sub:hl+' '+L.s,K:'I:'+co.key+'|'+SN(L.s),...PT(),dl:R0&&R0.base||L.res,actual:L.res}}
   const K='I:'+co.key+'|'+SN(S.pend);base.K=K;base.stage=S.pend;const SP=S.pend+(S.npPrev&&!(((C.intSched||{})[co.key]||{})[hk]||[]).length?' · 지금 '+outer(S.npPrev).split('·')[0].trim()+' 진행 중(합불 없음)':'');const pastTxt=S.past.length?' · 과거 발표: '+S.past.map(x=>`${x.hk.slice(2)} ${md(x.res)}(직전 발표 후 ${bdBtw(x.base,x.res)}영업일)`).join(', '):'';
-  if(S.past.length<3)return {...na(`${outer(S.pend).trim()} · 과거 기록 ${S.past.length}회라 이 단계는 예측 불가${pastTxt}`,SP),stage:S.pend,K,nopred:1,dl:S.base||''};
+  if(S.past.length<3)return {...na(`${outer(S.pend).trim()} · 과거 기록 ${S.past.length}회라 이 단계는 예측 불가`,SP),stage:S.pend,K,nopred:1,dl:S.base||''};
   if(!S.base)return {...na(`직전 단계 발표일이 확인되지 않아 계산할 수 없음${pastTxt}`,SP),stage:S.pend,K};
   const r0=MINT.predict(K,S.base,CD>S.base?CD:S.base);if(r0.expired||!r0.days.length)return {...na(`과거 기준으로 발표가 났어야 할 기간이 지났습니다. 발표 여부 확인 필요`,SP),stage:S.pend,K,dl:S.base};
   return {...base,type:'pred',sub:hl+' '+SP,...PT(),dl:S.base,weeks:r0.weeks,top:topDays(r0),aj:null}}
@@ -351,10 +353,10 @@ function render(){
   }
   else{
    for(let LVL=0;LVL<3;LVL++){const RK=[3,2,1][LVL],MRG=LVL===2&&MODE==='doc';
-    const weeks=[...new Set(rows.filter(r=>r.type==='pred').flatMap(r=>Object.entries(r.weeks).filter(([,p])=>p>=0.01).map(([w])=>w)))].sort();
-    const t=pd(TODAY),nowW=iso(t.getTime()-((t.getUTCDay()+6)%7)*DAY);if(weeks.length&&!weeks.includes(nowW)&&nowW<weeks[weeks.length-1]){weeks.push(nowW);weeks.sort()}const wc=Math.max(weeks.length,1);
+    const weeks0=[...new Set(rows.filter(r=>r.type==='pred').flatMap(r=>Object.entries(r.weeks).filter(([,p])=>p>=0.01).map(([w])=>w)))].sort();
+    const t=pd(TODAY),nowW=iso(t.getTime()-((t.getUTCDay()+6)%7)*DAY);if(weeks0.length&&!weeks0.includes(nowW)&&nowW<weeks0[weeks0.length-1]){weeks0.push(nowW);weeks0.sort()}const weeks=weeks0.slice(0,WMAX),LATER=weeks0.length>WMAX?weeks0[WMAX]:null;const wc=Math.max(weeks.length+(LATER?1:0),1);
     let h=`<table><thead><tr><th rowspan="2" aria-label="순서"></th><th rowspan="2" style="width:1%">회사</th><th rowspan="2" style="width:1%;white-space:nowrap">${LB().dls}</th><th class="grp" colspan="${wc}">주차별 확률 (월~금)<br><small>그 주 모든 날짜 확률의 합이라, 가장 유력한 날과 다른 주일 수 있습니다</small></th><th class="grp" colspan="${RK}">가장 유력한 날</th>${MODE!=='doc'?'':`<th class="grp2" rowspan="2">${MRG?'인적성·면접 일정':'인적성 일정'}<br><small>확률 예측 아님 · 확정/지원자 확인/관행 구분</small></th>`}${MRG?'':'<th class="grp3" rowspan="2">면접 일정<br><small>공고로 확인된 일정만'+(MODE==='int'?'':' · 결과 발표 예측 미지원')+'</small></th>'}<th rowspan="2" aria-label="삭제"></th></tr><tr>`+
-      (weeks.length?weeks.map(w=>`<th class="wkx${w===nowW?' now':''}${LVL?' wkc':''}">${LVL?wl(w).replace('~','<br>~'):wl(w)}${w===nowW?'<br><small>이번 주</small>':''}</th>`).join(''):'<th>—</th>')+['1순위','2순위','3순위'].slice(0,RK).map(x=>'<th class="rkc">'+x+'</th>').join('')+'</tr></thead><tbody>';
+      (weeks.length?weeks.map(w=>`<th class="wkx${w===nowW?' now':''}${LVL?' wkc':''}">${LVL?wl(w).replace('~','<br>~'):wl(w)}${w===nowW?'<br><small>이번 주</small>':''}</th>`).join('')+(LATER?`<th class="wkx wkl${LVL?' wkc':''}">${md(LATER)}<br>이후</th>`:''):'<th>—</th>')+['1순위','2순위','3순위'].slice(0,RK).map(x=>'<th class="rkc">'+x+'</th>').join('')+'</tr></thead><tbody>';
     rows.forEach((r,i)=>{
       h+=`<tr draggable="true" data-i="${i}"><td class="ctl"><div class="mv"><span class="grip" title="끌어서 순서 변경" aria-hidden="true">⋮⋮</span><button type="button" data-up="${i}" aria-label="위로" ${i===0?'disabled':''}>▲</button><button type="button" data-dn="${i}" aria-label="아래로" ${i===rows.length-1?'disabled':''}>▼</button><button type="button" class="star" data-fav="${esc(r.label)}" aria-pressed="${isFav(r.label)}" aria-label="${esc(r.label)} 즐겨찾기" title="즐겨찾기">${isFav(r.label)?'★':'☆'}</button>${REPB(r,i,1)}</div></td><td class="co">${esc(r.label)}<button type="button" class="whyq" data-why="${i}" aria-label="${esc(r.label)} 예측 이유">?</button>${r.warn&&r.warn.length?`<button type="button" class="warnq${r.warn.some(x=>/매우 낮음/.test(x))?' hi':''}" data-why="${i}" data-warn="1" aria-label="${esc(r.label)} 주의사항"><span>!</span></button>`:''}${r.stage&&MODE!=='apt'?` <span class="stg">${esc(r.stage)} 결과</span>`:''}${(()=>{const x=dday(r);return x?`<span class="ddl" title="${x.t}"><span class="dday" style="margin-left:0">${x.b}</span><span class="ddt"> ${x.t}</span></span>`:''})()}<small>${esc(r.sub)}</small>${r.ptitle?`<small class="ptl" title="${esc(r.ptitle)}">${esc(r.ptitle)}</small>`:r.pph?`<small class="ptl ph">${esc(r.pph)}</small>`:''}</td><td class="dlc">${r.dl?mdw(r.dl):'—'}${MODE==='apt'&&testName(r)?`<span class="stn">${esc(testName(r))}</span>`:''}</td>`;
       let base;
@@ -364,6 +366,7 @@ function render(){
         weeks.forEach(w=>{const p=r.weeks[w]||0;const nc=w===nowW?' nowc':'';if(p<0.01){h+=`<td class="p${nc}"></td>`;return}
           const top=Math.abs(p-mx)<.005,a=Math.min(.95,.12+p*1.6);
           h+=`<td class="p${top?' top':''}${nc}" style="background:rgba(${HEAT()},${a.toFixed(2)})">${pct1(p)}</td>`});
+        if(LATER){const p=Object.entries(r.weeks).filter(([w])=>w>=LATER).reduce((a,[,v])=>a+v,0);if(p<0.01)h+='<td class="p"></td>';else{const a=Math.min(.95,.12+p*1.6);h+=`<td class="p${Math.abs(p-mx)<.005?' top':''}" style="background:rgba(${HEAT()},${a.toFixed(2)})">${pct1(p)}</td>`}}
         if(!weeks.length)h+='<td></td>';
         h+=r.top.slice(0,RK).map(([d,p],j)=>`<td class="d${j?'':' d1'}${d===todayKST()?' tdy':d===tomKST()?' tmr':''}">${mdw(d)}${d===todayKST()?'<span class="tdyb">오늘</span>':d===tomKST()?'<span class="tmrb">내일</span>':''}<br><b>${pct(p)}</b></td>`).join('')+'<td class="d"></td>'.repeat(Math.max(0,RK-r.top.slice(0,RK).length))}
       h+=(MODE!=='doc'?'':`<td class="apt">${withFlow(r,i,aptCell(r,base))}${MRG?mintLine(r):''}</td>`)+(MRG?'':`<td class="intv">${MODE!=='doc'?withFlow(r,i,intCell(r)):intCell(r)}</td>`)+`<td class="ctl"><button type="button" data-x="${i}" aria-label="${esc(r.label)} 삭제" title="삭제">×</button></td></tr>`});
@@ -403,15 +406,19 @@ function whyHTML0(r){if(!r||!r.co)return '';const K=r.K||(r.emp==='채용연계�
     L.push(`<b>근거</b> · ${esc(r.label)} 과거 ${n}회: ${base} 후 <b>영업일 ${rg}</b> 뒤 발표(보통 ${med(bds)}영업일). 최근 ${Math.min(3,n)}회는 ${rec}.`)}
   else L.push(`<b>근거</b> · 이 회사의 ${ev} 기록이 없어 <b>다른 회사들의 간격</b>으로만 계산했습니다(신뢰도 매우 낮음).`);
   if(r.type==='done'){const g=bdBtw(r.dl,r.actual);L.push(`이번에는 ${base} ${mdw(r.dl)} 후 <b>영업일 ${g}일</b>(${mdw(r.actual)}) 만에 발표됐습니다${n?` (과거 보통 ${med(bds)}일)`:''}.`);return L}
-  let cur=M.predict(K,r.dl,CD>r.dl?CD:r.dl).days;if(r.aj){const A=aptAdj(r.co.key,r.hk,r.dl,cur);if(A)cur=A.days}const lg=cur.map(([d,p])=>[bdBtw(r.dl,d),p,d]);
-  const q=f=>{let c=0;for(const x of lg){c+=x[1];if(c>=f)return x}return lg[lg.length-1]};const lt=bdBtw(r.dl,r.top[0][0]);const [lm,,dm]=q(0.5);let [la,,da]=q(0.25),[lb,,db]=q(0.75);if(lt<la){la=lt;da=r.top[0][0]}if(lt>lb){lb=lt;db=r.top[0][0]}
-  let gone='';if(CD>r.dl){const u=M.predict(K,r.dl,null);const g=u.days.filter(([d])=>d<=CD).reduce((a,[,p])=>a+p,0);if(g>=0.03)gone=` ${H20?'오늘':'어제'} ${mdw(CD)}${H20?' '+RC.slice(11,16):''}까지 발표가 없었으니 ${H20?'오늘':'어제'}까지는 빼고 다시 계산했습니다.`}
+  let cur=M.predict(K,r.dl,CD>r.dl?CD:r.dl).days;if(r.aj){const A=aptAdj(r.co.key,r.hk,r.dl,cur);if(A)cur=A.days}
+  // 「이번 예상 간격」은 「아직 발표 없음」을 빼기 전 분포로 설명하고, 지난 날짜를 뺀 재계산은 「날짜로 옮기면」에 따로 적음
+  // (빼고 난 분포로 간격을 말하면 평소 9일인 회사가 16일처럼 보임, 12/3 지적).
+  let uds=cur,gone=0;if(CD>r.dl){uds=M.predict(K,r.dl,null).days;if(r.aj){const A=aptAdj(r.co.key,r.hk,r.dl,uds);if(A)uds=A.days}gone=uds.filter(([d])=>d<=CD).reduce((a,[,p])=>a+p,0);if(gone<0.03){uds=cur;gone=0}}
+  const utop=gone?uds.reduce((a,b)=>b[1]>a[1]?b:a)[0]:r.top[0][0];const lg=uds.map(([d,p])=>[bdBtw(r.dl,d),p,d]);
+  const q=f=>{let c=0;for(const x of lg){c+=x[1];if(c>=f)return x}return lg[lg.length-1]};const lt=bdBtw(r.dl,utop);const [lm,,dm]=q(0.5);let [la,,da]=q(0.25),[lb,,db]=q(0.75);if(lt<la){la=lt;da=utop}if(lt>lb){lb=lt;db=utop}
+  const goneTxt=gone?` 하지만 ${H20?'오늘':'어제'} ${mdw(CD)}${H20?' '+RC.slice(11,16):''}까지 발표가 없어, 이미 지난 날짜(전체 가능성의 ${pct(gone)})를 빼고 남은 가능성만 다시 나눴습니다. 그래서 <b>${mdw(r.top[0][0])}</b>이 1순위입니다.`:'';
   const V2W=MODE==='doc'&&MDOC.isV2();let muT='';if(V2W&&n){try{muT=MDOC.partsV2(K,r.dl).mu.toFixed(1)}catch(e){}}
-  L.push(V2W?`<b>이번 예상 간격</b> · ${n&&muT?`최근 회차일수록 크게 반영해 따라간 이 회사의 「지금 수준」은 <b>영업일 ${muT}일</b>입니다. 여기에 같은 방식의 예측이 과거에 빗나간 정도와 이 회사 고유의 간격 모양을 섞으면`:'다른 회사들의 간격을 모으면'} <b>영업일 ${lt}일 뒤가 1순위</b>이고, 대부분 ${la}~${lb}일 사이입니다.${gone}`:`<b>이번 예상 간격</b> · ${n?'최근 회차일수록 크게 반영하고 다른 회사 패턴을 조금 섞으면':'다른 회사들의 간격을 모으면'} <b>영업일 ${lt}일 뒤가 가장 가능성이 높고</b>, 대부분 ${la}~${lb}일 사이입니다.${gone}`);
-  L.push(`<b>날짜로 옮기면</b> · ${base} ${mdw(r.dl)} + ${lt}영업일 → <b>${mdw(r.top[0][0])}</b>${la!==lb?` (${la}~${lb}일이면 ${md(da)}~${md(db)})`:''}.${MODE==='doc'?wdTxt(K,r.dl):''}`);
+  L.push(V2W?`<b>이번 예상 간격</b> · ${n&&muT?`최근 회차일수록 크게 반영해 따라간 이 회사의 「지금 수준」은 <b>영업일 ${muT}일</b>입니다. 여기에 같은 방식의 예측이 과거에 빗나간 정도와 이 회사 고유의 간격 모양을 섞으면`:'다른 회사들의 간격을 모으면'} <b>영업일 ${lt}일 뒤가 1순위</b>이고, 대부분 ${la}~${lb}일 사이입니다.`:`<b>이번 예상 간격</b> · ${n?'최근 회차일수록 크게 반영하고 다른 회사 패턴을 조금 섞으면':'다른 회사들의 간격을 모으면'} <b>영업일 ${lt}일 뒤가 가장 가능성이 높고</b>, 대부분 ${la}~${lb}일 사이입니다.`);
+  L.push(`<b>날짜로 옮기면</b> · ${base} ${mdw(r.dl)} + ${lt}영업일 → <b>${mdw(utop)}</b>${la!==lb?` (${la}~${lb}일이면 ${md(da)}~${md(db)})`:''}.${MODE==='doc'?wdTxt(K,r.dl):''}${goneTxt}`);
   {const tw=Object.entries(r.weeks).reduce((x,y)=>y[1]>x[1]?y:x);L.push(`<b>결론</b> · 가장 유력한 날은 <b>${mdw(r.top[0][0])} (${pct(r.top[0][1])})</b>, 가장 유력한 주는 <b>${wl(tw[0])} (${pct1(tw[1])})</b>입니다.`+(wkOf(r.top[0][0])!==tw[0]?' 주 확률은 그 주 날짜들의 합이라, 하루로는 가장 높은 날이 다른 주에 있을 수 있습니다.':'')+(()=>{if(!(MODE==='doc'&&MDOC.isV2())||!cur.length)return '';const mx=cur.reduce((a,b)=>b[1]>a[1]?b:a);return mx[0]!==r.top[0][0]?` 확률이 비슷한 날 중 분포 가운데에 가까운 날을 1순위로 골랐습니다(가장 높은 날: ${mdw(mx[0])} ${pct(mx[1])}).`:''})())}
   if(r.aj){const J=r.aj;L.push(`<b>인적성 일정 반영</b> · 이번 「${esc(J.type)}」 응시일이 ${J.s===J.e?mdw(J.e):md(J.s)+'~'+md(J.e)}로 ${J.lv==='공식'?'공식 안내되어':'지원자 확인으로 알려져'} 있습니다. 서류 발표는 인적성보다 앞서야 하고, 과거 서류 발표 → 인적성 간격(${J.own.length?`이 회사 ${J.own.join('·')}영업일`:'이 회사 기록 없음 · 다른 회사 기준'})에 맞는 날의 확률을 높였습니다. 채점용 최초 예측에는 쓰지 않습니다.`)}
-  if(r.stage)L.push(`인성·적성을 따로 보는 회사라, 아직 결과가 안 난 「${esc(r.stage)}」의 종료일을 기준으로 했습니다.`);
+  if(r.stage&&MODE==='apt')L.push(`인성·적성을 따로 보는 회사라, 아직 결과가 안 난 「${esc(r.stage)}」의 종료일을 기준으로 했습니다.`);
   return L}
 const TIP=document.createElement('div');TIP.className='whytip';TIP.setAttribute('role','tooltip');TIP.hidden=true;document.body.appendChild(TIP);let tipFor=null,tipAt=0,tipTouch=false,lastPT='',lastPTat=0;document.addEventListener('pointerdown',e=>{lastPT=e.pointerType;lastPTat=Date.now()},true);
 function showWhy(btn){const r=rows[+btn.dataset.why];const WQ=btn.dataset.warn,FQ=btn.dataset.flow;const FL=FQ?flowR(r):null;const L=FQ?(FL?FL.steps.map(esc):[]):WQ?(r.warn||[]).map(esc):whyHTML(r);if(!L.length)return;TIP.innerHTML=FQ?`<strong>${esc(r.label)} 전형 순서</strong><ol style="margin:0;padding-left:20px;display:flex;flex-direction:column;gap:3px">${L.map(x=>`<li>${x}</li>`).join('')}</ol><small>${FL.test==='unknown'?'올해 공고를 확인하지 못해 확실하지 않습니다 · ':''}공고 대조 ${md(FL.chk)} 기준</small>`:WQ?`<strong class="wt${btn.classList.contains('hi')?' hi':''}">이 회사 예측에서 주의할 점</strong><ul>${L.map(x=>`<li>${x}</li>`).join('')}</ul><small>「?」에서 예측 이유를 볼 수 있습니다.</small>`:`<strong>왜 이렇게 예측되었나요?</strong><ul>${L.map(x=>`<li>${x}</li>`).join('')}</ul><small>공식 일정이 아닌 과거 기록 기반 추정입니다.</small>`;TIP.hidden=false;tipFor=btn;tipAt=Date.now();tipTouch=lastPT!=='mouse'&&Date.now()-lastPTat<1000;
