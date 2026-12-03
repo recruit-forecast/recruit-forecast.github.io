@@ -327,7 +327,7 @@ body.m-int .modes [data-mode="int"][aria-selected="true"]{background:#effaf8;bor
 .repbox{width:340px;max-width:calc(100vw - 16px);text-align:left}
 .repbox .repd{flex-direction:row;align-items:center;gap:10px;margin:10px 0 4px;font-size:13px;font-weight:700;color:var(--ink)}
 .repbox .repd input{flex:1;min-width:0;padding:6px 8px;border:1px solid var(--line,#d5dbe7);border-radius:8px;font:inherit}
-.repbox .repact{display:flex;align-items:center;gap:10px;margin-top:8px}
+.repbox .repact{display:flex;align-items:center;justify-content:flex-end;gap:10px;margin-top:8px}
 .repbox .repact .go{padding:7px 16px}
 .repbox .repseg{display:flex;gap:4px;margin:10px 0 2px;padding:3px;border-radius:9px;background:#eef2fb}
 .repbox .repseg button{flex:1;padding:6px 8px;border:0;border-radius:7px;background:transparent;color:#4b5565;font:inherit;font-size:12.5px;font-weight:700;cursor:pointer}
